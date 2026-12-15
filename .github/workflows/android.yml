@@ -37,6 +37,13 @@ jobs:
 
       - name: Crear proyecto Android
         run: npx cap add android
+      - name: Generar iconos Android desde la mezquita
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p assets
+          rsvg-convert -w 1024 -h 1024 icon.svg > assets/icon.png
+          npx capacitor-assets generate --android
       - name: Añadir permisos GPS
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
