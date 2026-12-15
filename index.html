@@ -188,7 +188,9 @@
       <select id="selector-idioma" onchange="cambiarIdioma(this.value)">
         <option value="es">🇪🇸 Español</option>
         <option value="en">🇬🇧 English</option>
-      </select>
+      
+    <option value="ar">🇸🇦 العربية</option>
+  </select>
     </div>
     <div class="grid-form">
       <div><label>Título Español</label><input type="text" id="in-es" value="Comunidad Islámica Al-Sunnah"></div>
@@ -667,5 +669,118 @@
 
     generarTabla(false);
   </script>
+
+<script>
+/* IDIOMAS Y CAMPOS ADAPTATIVOS REZOS-A4 */
+(function () {
+    const aplicarIdiomaAnterior = window.aplicarIdioma;
+
+    function bloqueCampo(id) {
+        const campo = document.getElementById(id);
+        return campo ? campo.closest('.grid-form > div') || campo.parentElement : null;
+    }
+
+    function mostrarCampo(id, mostrar) {
+        const bloque = bloqueCampo(id);
+        if (bloque) bloque.style.display = mostrar ? '' : 'none';
+    }
+
+    function etiquetasArabe() {
+        const etiquetas = document.querySelectorAll('.grid-form label');
+        const textos = [
+            'العنوان',
+            'العنوان بالعربية',
+            'المدينة',
+            'المدينة بالعربية',
+            'الدولة',
+            'الشهر والسنة',
+            'طريقة الحساب',
+            'النمط'
+        ];
+
+        etiquetas.forEach((etiqueta, i) => {
+            if (textos[i]) etiqueta.textContent = textos[i];
+        });
+
+        const etiquetaIdioma = document.querySelector('label[for="selector-idioma"]');
+        if (etiquetaIdioma) etiquetaIdioma.textContent = '🌐 اللغة';
+    }
+
+    window.aplicarIdioma = function () {
+        const idioma = idiomaActual;
+
+        if (idioma === 'ar') {
+            // Se aprovecha la traducción española existente para inicializar
+            // los elementos comunes sin perder los datos de los campos.
+            idiomaActual = 'es';
+            if (aplicarIdiomaAnterior) aplicarIdiomaAnterior();
+            idiomaActual = 'ar';
+
+            document.documentElement.lang = 'ar';
+            document.documentElement.dir = 'rtl';
+            document.body.dir = 'rtl';
+
+            mostrarCampo('in-es', false);
+            mostrarCampo('in-ciu', false);
+            mostrarCampo('in-ar', true);
+            mostrarCampo('in-ciu-ar', true);
+            mostrarCampo('in-pais', true);
+
+            etiquetasArabe();
+        } else {
+            document.documentElement.lang = idioma;
+            document.documentElement.dir = 'ltr';
+            document.body.dir = 'ltr';
+
+            mostrarCampo('in-es', true);
+            mostrarCampo('in-ciu', true);
+            mostrarCampo('in-ar', true);
+            mostrarCampo('in-ciu-ar', true);
+            mostrarCampo('in-pais', true);
+
+            if (aplicarIdiomaAnterior) aplicarIdiomaAnterior();
+
+            const etiquetas = document.querySelectorAll('.grid-form label');
+            if (idioma === 'es') {
+                const textos = [
+                    'Título en español',
+                    'Título en árabe',
+                    'Ciudad en español',
+                    'Ciudad en árabe'
+                ];
+                textos.forEach((texto, i) => {
+                    if (etiquetas[i]) etiquetas[i].textContent = texto;
+                });
+            } else if (idioma === 'en') {
+                const textos = [
+                    'Title in English',
+                    'Title in Arabic',
+                    'City in English',
+                    'City in Arabic'
+                ];
+                textos.forEach((texto, i) => {
+                    if (etiquetas[i]) etiquetas[i].textContent = texto;
+                });
+            }
+        }
+
+        const selector = document.getElementById('selector-idioma');
+        if (selector) selector.value = idioma;
+    };
+
+    window.cambiarIdioma = function (idioma) {
+        if (!['es', 'en', 'ar'].includes(idioma)) return;
+
+        idiomaActual = idioma;
+        localStorage.setItem('idioma-rezos', idioma);
+        window.aplicarIdioma();
+    };
+
+    // Activar el idioma guardado al iniciar.
+    if (!['es', 'en', 'ar'].includes(idiomaActual)) idiomaActual = 'es';
+    window.aplicarIdioma();
+})();
+</script>
+
 </body>
 </html>
