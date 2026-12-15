@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generador de Calendario de Rezos A4</title>
+  <title>فاعل الصلاة</title>
   <link rel="manifest" href="manifest.json">
   <link href="https://googleapis.com" rel="stylesheet">
   <script src="https://cloudflare.com"></script>
@@ -92,11 +92,104 @@
         box-shadow: none !important; page-break-after: avoid !important; break-inside: avoid !important;
       }
     }
+
+    .language-box {
+      max-width: 240px;
+      margin-bottom: 12px;
+    }
+    .language-box label {
+      font-weight: 800;
+    }
+    .logo-mezquita {
+      display: inline-block;
+      font-size: 2rem;
+      animation: flotar-mezquita 2.5s ease-in-out infinite;
+    }
+    @keyframes flotar-mezquita {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    .contacto {
+      max-width: 820px;
+      margin: 12px auto;
+      text-align: center;
+      font-weight: 700;
+      color: #334155;
+    }
+    .contacto a {
+      color: #0a4d2c;
+      text-decoration: none;
+    }
+    #pantalla-carga {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: linear-gradient(145deg, #063b25, #0a4d2c, #102d22);
+      color: white;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    .carga-contenido {
+      max-width: 340px;
+    }
+    .logo-carga {
+      font-size: 5rem;
+      animation: flotar-mezquita 2s ease-in-out infinite;
+    }
+    .rueda-carga {
+      width: 58px;
+      height: 58px;
+      border: 5px solid rgba(255,255,255,.25);
+      border-top-color: #e8c34a;
+      border-radius: 50%;
+      margin: 25px auto;
+      animation: girar-carga .9s linear infinite;
+    }
+    @keyframes girar-carga {
+      to { transform: rotate(360deg); }
+    }
+    #carga-titulo {
+      color: #fff;
+      font-size: 1.2rem;
+    }
+    .frase-arabe {
+      color: #f5d56b;
+      font-size: 1.5rem;
+      direction: rtl;
+      margin-top: 24px;
+    }
+    #carga-traduccion {
+      color: #fff;
+      font-size: .95rem;
+    }
+    button:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
   </style>
 </head>
 <body>
+  <div id="pantalla-carga">
+    <div class="carga-contenido">
+      <div class="logo-carga">🕌</div>
+      <div class="rueda-carga"></div>
+      <h2 id="carga-titulo">Preparando tu calendario...</h2>
+      <p class="frase-arabe">بِسْمِ اللَّهِ، تَوَكَّلْنَا عَلَى اللَّهِ</p>
+      <p id="carga-traduccion">En el nombre de Allah, en Él confiamos.</p>
+    </div>
+  </div>
   <div class="panel">
-    <h2>🕌 Configura tu Tabla Mensual de Rezos (Formato A4)</h2>
+    <h2><span class="logo-mezquita">🕌</span> <span id="titulo-aplicacion">فاعل الصلاة</span></h2>
+    <div class="language-box">
+      <label for="selector-idioma">🌐 Idioma / Language</label>
+      <select id="selector-idioma" onchange="cambiarIdioma(this.value)">
+        <option value="es">🇪🇸 Español</option>
+        <option value="en">🇬🇧 English</option>
+      </select>
+    </div>
     <div class="grid-form">
       <div><label>Título Español</label><input type="text" id="in-es" value="Comunidad Islámica Al-Sunnah"></div>
       <div><label>Título Árabe</label><input type="text" id="in-ar" value="الجمعية الإسلامية السنة" dir="rtl"></div>
@@ -137,6 +230,10 @@
     </div>
     <div id="aviso-estado"></div>
   </div>
+  <div class="contacto">
+    <span id="texto-contacto">Contacto:</span>
+    <a href="mailto:Mezquitalsunnah@gmail.com">Mezquitalsunnah@gmail.com</a>
+  </div>
   <div class="scroll-box">
     <div id="cartel">
       <div>
@@ -170,6 +267,179 @@
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+    let idiomaActual = localStorage.getItem('idioma-rezos') || 'es';
+
+    const traducciones = {
+      es: {
+        titulo: 'فاعل الصلاة',
+        configuracion: 'Configura tu Tabla Mensual de Rezos (Formato A4)',
+        contacto: 'Contacto:',
+        tituloEs: 'Título Español',
+        tituloAr: 'Título Árabe',
+        ciudadEs: 'Ciudad (Español)',
+        ciudadAr: 'Ciudad (Árabe)',
+        pais: 'País',
+        mes: 'Mes y Año',
+        metodo: 'Método de cálculo',
+        estilo: 'Estilo visual (12 diseños)',
+        gps: '📍 GPS',
+        actualizar: '🔄 Actualizar Tabla',
+        pdf: '📥 Descargar PDF A4',
+        png: '🖼️ Descargar PNG',
+        estilos: [
+          '🌿 1. Verde Clásico Mezquita',
+          '🌌 2. Azul Real / Noche',
+          '🏜️ 3. Arena / Desierto',
+          '🍷 4. Burdeos & Dorado',
+          '🖤 5. Negro & Oro Elegante',
+          '💎 6. Turquesa Esmeralda',
+          '🔮 7. Púrpura Real',
+          '🫒 8. Oliva Andalusí',
+          '🧱 9. Terracota Córdoba',
+          '🌤️ 10. Cielo Medina',
+          '🤍 11. Mármol Blanco & Plata',
+          '🌙 12. Noche Oscura (TV/Pantalla)'
+        ],
+        metodos: [
+          'Liga Mundial Islámica (España)',
+          'ISNA',
+          'Umm Al-Qura',
+          'Autoridad Egipcia'
+        ],
+        estiloOk: '✅ Estilo visual aplicado con éxito',
+        sinGps: '❌ Tu navegador no soporta GPS',
+        gpsCargando: '⏳ Detectando tu ubicación por GPS...',
+        ciudadError: '❌ Error al obtener el nombre de la ciudad',
+        permiso: '❌ Activa el permiso de ubicación en tu navegador',
+        calculando: '⏳ Calculando horarios del mes...',
+        actualizado: '✅ ¡Se ha actualizado con éxito!',
+        noHorarios: '❌ No se encontraron horarios. Revisa la ciudad o tu conexión Wi-Fi.',
+        archivoAndroid: '✅ Archivo preparado. Usa el menú de Android para guardarlo o compartirlo.',
+        archivoListo: '✅ Archivo preparado.',
+        tituloArchivo: 'Calendario de rezos A4',
+        carga: 'Preparando tu calendario...',
+        pdfCarga: 'Preparando PDF A4...',
+        pngCarga: 'Preparando imagen PNG...',
+        errorPdf: '❌ No se pudo guardar el PDF: ',
+        errorPng: '❌ No se pudo guardar el PNG: ',
+        noComponente: 'No se pudo cargar el componente: '
+      },
+      en: {
+        titulo: 'فاعل الصلاة',
+        configuracion: 'Configure Your Monthly Prayer Timetable (A4)',
+        contacto: 'Contact:',
+        tituloEs: 'Spanish Title',
+        tituloAr: 'Arabic Title',
+        ciudadEs: 'City (Spanish)',
+        ciudadAr: 'City (Arabic)',
+        pais: 'Country',
+        mes: 'Month and Year',
+        metodo: 'Calculation method',
+        estilo: 'Visual style (12 designs)',
+        gps: '📍 GPS',
+        actualizar: '🔄 Update timetable',
+        pdf: '📥 Download A4 PDF',
+        png: '🖼️ Download PNG',
+        estilos: [
+          '🌿 1. Classic Mosque Green',
+          '🌌 2. Royal Blue / Night',
+          '🏜️ 3. Sand / Desert',
+          '🍷 4. Burgundy & Gold',
+          '🖤 5. Elegant Black & Gold',
+          '💎 6. Emerald Turquoise',
+          '🔮 7. Royal Purple',
+          '🫒 8. Andalusian Olive',
+          '🧱 9. Córdoba Terracotta',
+          '🌤️ 10. Medina Sky',
+          '🤍 11. White Marble & Silver',
+          '🌙 12. Dark Night (TV/Screen)'
+        ],
+        metodos: [
+          'Muslim World League (Spain)',
+          'ISNA',
+          'Umm Al-Qura',
+          'Egyptian General Authority'
+        ],
+        estiloOk: '✅ Visual style applied successfully',
+        sinGps: '❌ Your browser does not support GPS',
+        gpsCargando: '⏳ Detecting your GPS location...',
+        ciudadError: '❌ Error retrieving the city name',
+        permiso: '❌ Enable location permission in your browser',
+        calculando: '⏳ Calculating this month’s prayer times...',
+        actualizado: '✅ Timetable updated successfully!',
+        noHorarios: '❌ No prayer times found. Check the city or your Wi-Fi connection.',
+        archivoAndroid: '✅ File ready. Use the Android menu to save or share it.',
+        archivoListo: '✅ File ready.',
+        tituloArchivo: 'Prayer timetable A4',
+        carga: 'Preparing your timetable...',
+        pdfCarga: 'Preparing A4 PDF...',
+        pngCarga: 'Preparing PNG image...',
+        errorPdf: '❌ Could not save the PDF: ',
+        errorPng: '❌ Could not save the PNG: ',
+        noComponente: 'Could not load component: '
+      }
+    };
+
+    function tr(clave) {
+      return traducciones[idiomaActual][clave] || traducciones.es[clave] || clave;
+    }
+
+    function aplicarIdioma() {
+      const t = traducciones[idiomaActual];
+      document.documentElement.lang = idiomaActual;
+      document.title = t.titulo;
+
+      document.getElementById('titulo-aplicacion').textContent = t.titulo;
+
+      document.getElementById('texto-contacto').textContent = t.contacto;
+
+      const labels = document.querySelectorAll('.grid-form label');
+      const nombres = ['tituloEs', 'tituloAr', 'ciudadEs', 'ciudadAr', 'pais', 'mes', 'metodo', 'estilo'];
+      labels.forEach((label, i) => {
+        if (nombres[i]) label.textContent = t[nombres[i]];
+      });
+
+      document.querySelector('.b-gps').textContent = t.gps;
+      document.querySelector('.b-gen').textContent = t.actualizar;
+      document.getElementById('btn-pdf').textContent = t.pdf;
+      document.getElementById('btn-png').textContent = t.png;
+
+      const opcionesEstilo = document.querySelectorAll('#in-estilo option');
+      opcionesEstilo.forEach((op, i) => {
+        if (t.estilos[i]) op.textContent = t.estilos[i];
+      });
+
+      const opcionesMetodo = document.querySelectorAll('#in-met option');
+      opcionesMetodo.forEach((op, i) => {
+        if (t.metodos[i]) op.textContent = t.metodos[i];
+      });
+
+      document.getElementById('carga-titulo').textContent = t.carga;
+      document.getElementById('carga-traduccion').textContent =
+        idiomaActual === 'en'
+          ? 'In the name of Allah, in Him we trust.'
+          : 'En el nombre de Allah, en Él confiamos.';
+    }
+
+    function cambiarIdioma(idioma) {
+      idiomaActual = idioma === 'en' ? 'en' : 'es';
+      localStorage.setItem('idioma-rezos', idiomaActual);
+      aplicarIdioma();
+    }
+
+    function mostrarCarga(mensaje) {
+      if (mensaje) document.getElementById('carga-titulo').textContent = mensaje;
+      document.getElementById('pantalla-carga').style.display = 'flex';
+    }
+
+    function ocultarCarga() {
+      document.getElementById('pantalla-carga').style.display = 'none';
+    }
+
+    document.getElementById('selector-idioma').value = idiomaActual;
+    aplicarIdioma();
+
+
     const MESES_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     const DIAS_AR = { Sunday:'الأحد', Monday:'الإثنين', Tuesday:'الثلاثاء', Wednesday:'الأربعاء', Thursday:'الخميس', Friday:'الجمعة', Saturday:'السبت' };
 
@@ -183,7 +453,7 @@
 
     function cambiarEstilo(val) {
       document.body.className = val;
-      mostrarAviso('✅ Estilo visual aplicado con éxito', 'ok');
+      mostrarAviso(tr('estiloOk'), 'ok');
     }
 
     function f12(h24) {
@@ -192,8 +462,8 @@
     }
 
     async function usarGPS() {
-      if (!navigator.geolocation) return mostrarAviso('❌ Tu navegador no soporta GPS', 'error');
-      mostrarAviso('⏳ Detectando tu ubicación por GPS...', 'cargando');
+      if (!navigator.geolocation) return mostrarAviso(tr('sinGps'), 'error');
+      mostrarAviso(tr('gpsCargando'), 'cargando');
       navigator.geolocation.getCurrentPosition(async pos => {
         try {
           const { latitude, longitude } = pos.coords;
@@ -206,13 +476,13 @@
           if (pais) document.getElementById('in-pais').value = pais;
           await generarTabla(true);
         } catch {
-          mostrarAviso('❌ Error al obtener el nombre de la ciudad', 'error');
+          mostrarAviso(tr('ciudadError'), 'error');
         }
-      }, () => mostrarAviso('❌ Activa el permiso de ubicación en tu navegador', 'error'));
+      }, () => mostrarAviso(tr('permiso'), 'error'));
     }
 
     async function generarTabla(notificar = false) {
-      if (notificar) mostrarAviso('⏳ Calculando horarios del mes...', 'cargando');
+      if (notificar) mostrarAviso(tr('calculando'), 'cargando');
       try {
         const es = document.getElementById('in-es').value;
         const ar = document.getElementById('in-ar').value;
@@ -265,9 +535,9 @@
           </tr>`;
         }).join('');
 
-        if (notificar) mostrarAviso(`✅ ¡Se ha actualizado con éxito! (${ciu} - ${mes}/${anio})`, 'ok');
+        if (notificar) mostrarAviso(tr('actualizado') + ` (${ciu} - ${mes}/${anio})`, 'ok');
       } catch (e) {
-        mostrarAviso('❌ No se encontraron horarios. Revisa el nombre de la ciudad o tu conexión Wi-Fi.', 'error');
+        mostrarAviso(tr('noHorarios'), 'error');
       }
     }
 
@@ -280,7 +550,7 @@
         const script = document.createElement("script");
         script.src = src;
         script.onload = resolve;
-        script.onerror = () => reject(new Error("No se pudo cargar el componente: " + src));
+        script.onerror = () => reject(new Error(tr('noComponente') + src));
         document.head.appendChild(script);
       });
     }
@@ -308,13 +578,13 @@
     async function entregarArchivo(blob, nombre, tipo) {
       if (typeof window.exportarArchivoAndroid === "function") {
         await window.exportarArchivoAndroid(blob, nombre, tipo);
-        mostrarAviso("✅ Archivo preparado. Usa el menú de Android para guardarlo o compartirlo.", "ok");
+        mostrarAviso(tr('archivoAndroid'), 'ok');
         return;
       }
 
       const archivo = new File([blob], nombre, { type: tipo });
       if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-        await navigator.share({ files: [archivo], title: "Calendario de Rezos A4" });
+        await navigator.share({ files: [archivo], title: tr('tituloArchivo') });
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -325,7 +595,7 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
       }
-      mostrarAviso("✅ Archivo preparado.", "ok");
+      mostrarAviso(tr('archivoListo'), 'ok');
     }
 
     async function descargarPDF() {
@@ -333,7 +603,8 @@
       btn.disabled = true;
       let wrapper;
       try {
-        mostrarAviso("⏳ Preparando PDF A4...", "cargando");
+        mostrarCarga(tr('pdfCarga'));
+        mostrarAviso(tr('pdfCarga'), 'cargando');
         const exportacion = await prepararExportacion();
         wrapper = exportacion.wrapper;
         const ciudad = document.getElementById("in-ciu").value || "calendario";
@@ -346,11 +617,13 @@
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
         }).from(exportacion.clon).outputPdf("blob");
 
+        ocultarCarga();
         await entregarArchivo(blob, nombre, "application/pdf");
       } catch (e) {
         console.error(e);
-        mostrarAviso("❌ No se pudo guardar el PDF: " + (e.message || e), "error");
+        mostrarAviso(tr('errorPdf') + (e.message || e), 'error');
       } finally {
+        ocultarCarga();
         if (wrapper) wrapper.remove();
         btn.disabled = false;
       }
@@ -361,7 +634,8 @@
       btn.disabled = true;
       let wrapper;
       try {
-        mostrarAviso("⏳ Preparando imagen PNG...", "cargando");
+        mostrarCarga(tr('pngCarga'));
+        mostrarAviso(tr('pngCarga'), 'cargando');
         const exportacion = await prepararExportacion();
         wrapper = exportacion.wrapper;
 
@@ -379,11 +653,13 @@
 
         const ciudad = document.getElementById("in-ciu").value || "calendario";
         const nombre = "calendario-rezos-" + ciudad.replace(/[^a-z0-9áéíóúñ-]/gi, "-") + ".png";
+        ocultarCarga();
         await entregarArchivo(blob, nombre, "image/png");
       } catch (e) {
         console.error(e);
-        mostrarAviso("❌ No se pudo guardar el PNG: " + (e.message || e), "error");
+        mostrarAviso(tr('errorPng') + (e.message || e), 'error');
       } finally {
+        ocultarCarga();
         if (wrapper) wrapper.remove();
         btn.disabled = false;
       }

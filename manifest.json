@@ -1,6 +1,6 @@
 {
-  "name": "Calendario de Rezos A4",
-  "short_name": "Rezos A4",
+  "name": "فاعل الصلاة",
+  "short_name": "فاعل الصلاة",
   "description": "Generador de tablas mensuales de horarios de rezo en formato A4",
   "start_url": "./index.html",
   "display": "standalone",
