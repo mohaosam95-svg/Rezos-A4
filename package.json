@@ -4,7 +4,8 @@
   "description": "",
   "main": "sw.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:export": "esbuild export-native.js --bundle --format=iife --outfile=export-native.bundle.js"
   },
   "repository": {
     "type": "git",
@@ -18,9 +19,15 @@
   "homepage": "https://github.com/mohaosam95-svg/Rezos-A4#readme",
   "dependencies": {
     "@capacitor/android": "^7.6.11",
-    "@capacitor/core": "^7.6.11"
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/share": "^7.0.4"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.6.11"
+    "@capacitor/cli": "^7.6.11",
+    "esbuild": "^0.28.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

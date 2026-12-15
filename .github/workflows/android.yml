@@ -27,10 +27,13 @@ jobs:
       - name: Instalar dependencias
         run: npm install
 
+      - name: Compilar módulo de exportación Android
+        run: npm run build:export
+
       - name: Preparar archivos web
         run: |
           mkdir -p www
-          cp index.html manifest.json sw.js icon-192.png icon-512.png icon.svg www/
+          cp index.html manifest.json sw.js icon-192.png icon-512.png icon.svg export-native.bundle.js www/
 
       - name: Crear proyecto Android
         run: npx cap add android

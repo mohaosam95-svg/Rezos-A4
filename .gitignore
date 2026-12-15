@@ -1,0 +1,3 @@
+node_modules/
+*.copia
+export-native.bundle.js

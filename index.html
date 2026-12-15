@@ -33,6 +33,7 @@
     .b-gps { background: #0284c7; color: #fff; }
     .b-gen { background: #0f766e; color: #fff; flex: 1; }
     .b-pdf { background: #b45309; color: #fff; flex: 1; }
+    .b-png { background: #475569; color: #fff; flex: 1; }
 
     /* MENSAJE DE CONFIRMACIÓN PARA EL USUARIO */
     #aviso-estado {
@@ -70,9 +71,9 @@
       position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); white-space: nowrap;
     }
     .sub-meses { text-align: center; font-size: 1.18rem; font-weight: 800; color: #111; margin: 12px 0 6px; direction: rtl; }
-    table { width: 100%; table-layout: fixed; border-collapse: collapse; direction: rtl; background: #fff; border: 2px solid var(--borde); font-size: 0.9rem; flex: 1; }
-    th { background: var(--prim); color: #fff; padding: 6px 4px; border: 1px solid var(--sec); font-weight: 700; font-size: 0.92rem; }
-    td { text-align: center; padding: 2.5px 4px; border: 1px solid #94a3b8; font-weight: 700; color: var(--txt-td); }
+    #cartel > table { width: 100%; flex: 1 1 0; min-height: 0; height: 0; table-layout: fixed; border-collapse: collapse; direction: rtl; background: #fff; border: 2px solid var(--borde); font-size: 0.78rem; }
+    #cartel th { background: var(--prim); color: #fff; padding: 3px 2px; border: 1px solid var(--sec); font-weight: 700; font-size: 0.78rem; line-height: 1.05; }
+    #cartel td { text-align: center; padding: 1px 2px; border: 1px solid #94a3b8; font-weight: 700; color: var(--txt-td); line-height: 1.05; font-size: 0.76rem; }
     tr:nth-child(odd) td { background: var(--bg1); }
     tr:nth-child(even) td { background: var(--bg2); }
     tr.viernes td { color: var(--txt-viernes); }
@@ -132,6 +133,7 @@
       <button class="b-gps" onclick="usarGPS()">📍 GPS</button>
       <button class="b-gen" onclick="generarTabla(true)">🔄 Actualizar Tabla</button>
       <button class="b-pdf" id="btn-pdf" onclick="descargarPDF()">📥 Descargar PDF A4</button>
+      <button class="b-png" id="btn-png" onclick="descargarPNG()">🖼️ Descargar PNG</button>
     </div>
     <div id="aviso-estado"></div>
   </div>
@@ -164,6 +166,7 @@
     </div>
   </div>
 
+  <script src="export-native.bundle.js"></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
@@ -272,71 +275,118 @@
     
     
     
+    async function cargarScriptExportacion(src) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("No se pudo cargar el componente: " + src));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function prepararExportacion() {
+      if (typeof html2canvas === "undefined") {
+        await cargarScriptExportacion("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+      }
+
+      if (typeof html2pdf === "undefined") {
+        await cargarScriptExportacion("https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js");
+      }
+
+      const original = document.getElementById("cartel");
+      const wrapper = document.createElement("div");
+      wrapper.style.cssText = "position:fixed;left:0;top:0;width:794px;height:1123px;z-index:-9999;opacity:0;pointer-events:none;overflow:hidden;";
+      const clon = original.cloneNode(true);
+      clon.style.cssText = "margin:0;width:794px;height:1123px;min-width:794px;max-width:794px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;";
+      wrapper.appendChild(clon);
+      document.body.appendChild(wrapper);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return { clon, wrapper };
+    }
+
+    async function entregarArchivo(blob, nombre, tipo) {
+      if (typeof window.exportarArchivoAndroid === "function") {
+        await window.exportarArchivoAndroid(blob, nombre, tipo);
+        mostrarAviso("✅ Archivo preparado. Usa el menú de Android para guardarlo o compartirlo.", "ok");
+        return;
+      }
+
+      const archivo = new File([blob], nombre, { type: tipo });
+      if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        await navigator.share({ files: [archivo], title: "Calendario de Rezos A4" });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = nombre;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+      mostrarAviso("✅ Archivo preparado.", "ok");
+    }
+
     async function descargarPDF() {
       const btn = document.getElementById("btn-pdf");
-      mostrarAviso("⏳ Generando PDF A4 para guardar o compartir...", "cargando");
       btn.disabled = true;
-
+      let wrapper;
       try {
-        if (typeof html2pdf === "undefined") {
-          await new Promise((resolve, reject) => {
-            const s = document.createElement("script");
-            s.src = ["https://cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
-            s.onload = resolve;
-            s.onerror = reject;
-            document.head.appendChild(s);
-          });
-        }
+        mostrarAviso("⏳ Preparando PDF A4...", "cargando");
+        const exportacion = await prepararExportacion();
+        wrapper = exportacion.wrapper;
+        const ciudad = document.getElementById("in-ciu").value || "calendario";
+        const nombre = "calendario-rezos-" + ciudad.replace(/[^a-z0-9áéíóúñ-]/gi, "-") + ".pdf";
 
-        const original = document.getElementById("cartel");
-        const wrapper = document.createElement("div");
-        wrapper.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;height:1123px;margin:0;padding:0;";
-        const clon = original.cloneNode(true);
-        clon.style.cssText = "margin:0;width:794px;height:1123px;";
-        wrapper.appendChild(clon);
-        document.body.appendChild(wrapper);
-
-        const nombreArchivo = "calendario-rezos-" + document.getElementById("in-ciu").value + ".pdf";
-        const opt = {
+        const blob = await html2pdf().set({
           margin: 0,
-          filename: nombreArchivo,
           image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, width: 794, height: 1123, windowWidth: 794, scrollX: 0, scrollY: 0 },
+          html2canvas: { scale: 2, width: 794, height: 1123, useCORS: true, backgroundColor: null },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        };
+        }).from(exportacion.clon).outputPdf("blob");
 
-        const pdfBlob = await html2pdf().set(opt).from(clon).outputPdf("blob");
-        document.body.removeChild(wrapper);
-
-        const file = new File([pdfBlob], nombreArchivo, { type: "application/pdf" });
-
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: "Calendario de Rezos A4",
-            text: "Tabla mensual de horarios de rezo"
-          });
-          mostrarAviso("✅ ¡PDF listo! Elige Guardar en Archivos o enviar por WhatsApp.", "ok");
-        } else {
-          const url = URL.createObjectURL(pdfBlob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = nombreArchivo;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          mostrarAviso("✅ ¡PDF A4 descargado con éxito!", "ok");
-        }
+        await entregarArchivo(blob, nombre, "application/pdf");
       } catch (e) {
-        if (e.name !== "AbortError") {
-          mostrarAviso("⚠️ Abriendo impresión A4...", "cargando");
-          setTimeout(() => window.print(), 300);
-        } else {
-          mostrarAviso("ℹ️ Envío cancelado", "ok");
-        }
+        console.error(e);
+        mostrarAviso("❌ No se pudo guardar el PDF: " + (e.message || e), "error");
+      } finally {
+        if (wrapper) wrapper.remove();
+        btn.disabled = false;
       }
-      btn.disabled = false;
+    }
+
+    async function descargarPNG() {
+      const btn = document.getElementById("btn-png");
+      btn.disabled = true;
+      let wrapper;
+      try {
+        mostrarAviso("⏳ Preparando imagen PNG...", "cargando");
+        const exportacion = await prepararExportacion();
+        wrapper = exportacion.wrapper;
+
+        const canvas = await html2canvas(exportacion.clon, {
+          scale: 3,
+          width: 794,
+          height: 1123,
+          useCORS: true,
+          backgroundColor: null
+        });
+
+        const blob = await new Promise((resolve, reject) =>
+          canvas.toBlob(result => result ? resolve(result) : reject(new Error("No se pudo crear el PNG")), "image/png")
+        );
+
+        const ciudad = document.getElementById("in-ciu").value || "calendario";
+        const nombre = "calendario-rezos-" + ciudad.replace(/[^a-z0-9áéíóúñ-]/gi, "-") + ".png";
+        await entregarArchivo(blob, nombre, "image/png");
+      } catch (e) {
+        console.error(e);
+        mostrarAviso("❌ No se pudo guardar el PNG: " + (e.message || e), "error");
+      } finally {
+        if (wrapper) wrapper.remove();
+        btn.disabled = false;
+      }
     }
 
     generarTabla(false);
