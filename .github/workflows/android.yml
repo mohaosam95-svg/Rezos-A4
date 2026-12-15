@@ -34,7 +34,10 @@ jobs:
 
       - name: Crear proyecto Android
         run: npx cap add android
-
+      - name: Añadir permisos GPS
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' "$MANIFEST"
       - name: Sincronizar Android
         run: npx cap sync android
 
