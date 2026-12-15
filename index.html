@@ -34,6 +34,19 @@
     .b-gen { background: #0f766e; color: #fff; flex: 1; }
     .b-pdf { background: #b45309; color: #fff; flex: 1; }
     .b-png { background: #475569; color: #fff; flex: 1; }
+    .b-apk {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #166534;
+      color: #fff;
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+    }
 
     /* MENSAJE DE CONFIRMACIÓN PARA EL USUARIO */
     #aviso-estado {
@@ -229,6 +242,7 @@
       <button class="b-gen" onclick="generarTabla(true)">🔄 Actualizar Tabla</button>
       <button class="b-pdf" id="btn-pdf" onclick="descargarPDF()">📥 Descargar PDF A4</button>
       <button class="b-png" id="btn-png" onclick="descargarPNG()">🖼️ Descargar PNG</button>
+      <a class="b-apk" href="https://github.com/mohaosam95-svg/Rezos-A4/releases/download/ultima-version/app-debug.apk" target="_blank" rel="noopener">📱 Descargar APK Android</a>
     </div>
     <div id="aviso-estado"></div>
   </div>

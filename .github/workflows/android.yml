@@ -1,5 +1,8 @@
 name: Compilar APK Rezos A4
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -62,3 +65,10 @@ jobs:
         with:
           name: Rezos-A4-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar APK descargable
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view ultima-version >/dev/null 2>&1 || gh release create ultima-version --title "فاعل الصلاة - Última versión Android" --notes "Última versión de prueba de فاعل الصلاة." --prerelease --target main
+          gh release upload ultima-version android/app/build/outputs/apk/debug/app-debug.apk --clobber
