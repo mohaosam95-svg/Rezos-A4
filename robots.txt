@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mohaosam95-svg.github.io/Rezos-A4/sitemap.xml
