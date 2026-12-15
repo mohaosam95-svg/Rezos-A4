@@ -45,7 +45,7 @@
 
     .scroll-box { overflow-x: auto; padding-bottom: 10px; }
     #cartel {
-      width: 794px; height: 1120px; margin: 0 auto; background: var(--fondo-cartel);
+      width: 794px; height: 1123px; margin: 0 auto; background: var(--fondo-cartel);
       border: 14px solid var(--prim); outline: 3px solid var(--sec); outline-offset: -8px;
       padding: 18px 22px 20px; position: relative; display: flex; flex-direction: column; justify-content: space-between;
       background-image: radial-gradient(var(--sec) 0.7px, transparent 0.7px); background-size: 18px 18px;
@@ -290,9 +290,9 @@
 
         const original = document.getElementById("cartel");
         const wrapper = document.createElement("div");
-        wrapper.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;height:1120px;margin:0;padding:0;";
+        wrapper.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;height:1123px;margin:0;padding:0;";
         const clon = original.cloneNode(true);
-        clon.style.cssText = "margin:0;width:794px;height:1120px;";
+        clon.style.cssText = "margin:0;width:794px;height:1123px;";
         wrapper.appendChild(clon);
         document.body.appendChild(wrapper);
 
@@ -301,8 +301,8 @@
           margin: 0,
           filename: nombreArchivo,
           image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, width: 794, height: 1120, windowWidth: 794, scrollX: 0, scrollY: 0 },
-          jsPDF: { unit: "px", format:, orientation: "portrait" }
+          html2canvas: { scale: 2, width: 794, height: 1123, windowWidth: 794, scrollX: 0, scrollY: 0 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
         };
 
         const pdfBlob = await html2pdf().set(opt).from(clon).outputPdf("blob");
