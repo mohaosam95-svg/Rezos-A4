@@ -1,7 +1,12 @@
+import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
 
 window.exportarArchivoAndroid = async function(blob, nombre, tipo) {
+  // En la web dejamos que index.html descargue el archivo normalmente.
+  if (!Capacitor.isNativePlatform()) {
+    return false;
+  }
+
   const base64 = await new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result.split(',')[1]);
@@ -9,22 +14,13 @@ window.exportarArchivoAndroid = async function(blob, nombre, tipo) {
     reader.readAsDataURL(blob);
   });
 
+  // Guardar el archivo en Documentos del dispositivo.
   await Filesystem.writeFile({
     path: nombre,
     data: base64,
-    directory: Directory.Cache,
+    directory: Directory.Documents,
     recursive: true
   });
 
-  const archivo = await Filesystem.getUri({
-    path: nombre,
-    directory: Directory.Cache
-  });
-
-  return Share.share({
-    title: 'Calendario de Rezos A4',
-    text: 'Calendario mensual de horarios de rezo',
-    url: archivo.uri,
-    dialogTitle: 'Guardar o compartir archivo'
-  });
+  return true;
 };

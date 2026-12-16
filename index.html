@@ -396,7 +396,7 @@
         calculando: '⏳ Calculating this month’s prayer times...',
         actualizado: '✅ Timetable updated successfully!',
         noHorarios: '❌ No prayer times found. Check the city or your Wi-Fi connection.',
-        archivoAndroid: '✅ File ready. Use the Android menu to save or share it.',
+        archivoAndroid: '✅ Guardado en Documentos:',
         archivoListo: '✅ File ready.',
         tituloArchivo: 'Prayer timetable A4',
         carga: 'Preparing your timetable...',
@@ -605,24 +605,23 @@
 
     async function entregarArchivo(blob, nombre, tipo) {
       if (typeof window.exportarArchivoAndroid === "function") {
-        await window.exportarArchivoAndroid(blob, nombre, tipo);
-        mostrarAviso(tr('archivoAndroid'), 'ok');
-        return;
+        const guardado = await window.exportarArchivoAndroid(blob, nombre, tipo);
+        if (guardado) {
+          mostrarAviso(tr('archivoAndroid') + " " + nombre, 'ok');
+          return;
+        }
       }
 
-      const archivo = new File([blob], nombre, { type: tipo });
-      if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-        await navigator.share({ files: [archivo], title: tr('tituloArchivo') });
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = nombre;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
-      }
+      // En la web, descargar directamente sin abrir compartir.
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = nombre;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+
       mostrarAviso(tr('archivoListo'), 'ok');
     }
 
