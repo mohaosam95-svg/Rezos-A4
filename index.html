@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>فاعل الصلاة</title>
   <link rel="manifest" href="manifest.json">
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://cloudflare.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root { --prim: #0a4d2c; --sec: #c9a227; --bg1: #fffdf5; --bg2: #f9eebc; --borde: #145a32; --fondo-cartel: #fbf8ee; --txt-td: #111; --txt-viernes: #b91c1c; }
     body.azul { --prim: #0f2942; --sec: #d4af37; --bg1: #f8fafc; --bg2: #dbeafe; --borde: #1e3a8a; --fondo-cartel: #f0f9ff; }
@@ -184,12 +183,34 @@
     }
     .logo-personalizado {
       display: none;
-      max-width: 100px;
-      max-height: 76px;
+      flex: 0 0 auto;
+      max-width: 82px;
+      max-height: 72px;
       width: auto;
       height: auto;
       object-fit: contain;
-      margin: 0 auto 5px;
+      margin: 0;
+    }
+    .cabecera-contenido {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 76px;
+    }
+    .titulos-cabecera {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+    @media (max-width: 500px) {
+      .logo-personalizado {
+        max-width: 62px;
+        max-height: 58px;
+      }
+      .cabecera-contenido { gap: 8px; }
+      .tit-es { font-size: 1.3rem; }
+      .tit-ar { font-size: 1.65rem; }
     }
     .b-logo {
       background: #0a4d2c;
@@ -318,6 +339,7 @@
       <button class="b-pdf" id="btn-pdf" onclick="descargarPDF()">📥 Descargar PDF A4</button>
       <button class="b-png" id="btn-png" onclick="descargarPNG()">🖼️ Descargar PNG</button>
       <button class="b-logo" id="btn-logo" onclick="abrirEditorLogo()">🖼️ Subir y recortar logo</button>
+      <button class="b-logo" id="btn-quitar-logo" onclick="quitarLogoPersonalizado()" style="display:none">🗑️ Quitar logo</button>
       <a class="b-apk" href="https://github.com/mohaosam95-svg/Rezos-A4/releases/download/ultima-version/app-debug.apk" target="_blank" rel="noopener">📱 Descargar APK Android</a>
     </div>
     <div id="aviso-estado"></div>
@@ -346,9 +368,13 @@
     <div id="cartel">
       <div>
         <div class="header-box">
-          <img id="logo-personalizado" class="logo-personalizado" alt="Logo personalizado">
-          <div class="tit-es" id="out-es">Comunidad Islámica Al-Sunnah</div>
-          <div class="tit-ar" id="out-ar">الجمعية الإسلامية السنة</div>
+          <div class="cabecera-contenido">
+            <img id="logo-personalizado" class="logo-personalizado" alt="Logo personalizado">
+            <div class="titulos-cabecera">
+              <div class="tit-es" id="out-es">Comunidad Islámica Al-Sunnah</div>
+              <div class="tit-ar" id="out-ar">الجمعية الإسلامية السنة</div>
+            </div>
+          </div>
           <div class="ubic-pill">📍 <span id="out-ubic">Valdepeñas - فالديبيناس</span></div>
         </div>
         <div class="sub-meses" id="out-sub">Cargando calendario...</div>
@@ -587,6 +613,8 @@
           : 'En el nombre de Allah, en Él confiamos.';
     }
 
+    window.aplicarIdioma = aplicarIdioma;
+
     function cambiarIdioma(idioma) {
       idiomaActual = idioma === 'en' ? 'en' : 'es';
       localStorage.setItem('idioma-rezos', idiomaActual);
@@ -662,7 +690,16 @@
 
         document.getElementById('out-es').textContent = es;
         document.getElementById('out-ar').textContent = ar;
-        document.getElementById('out-ubic').textContent = ciuAr ? `${ciu} - ${ciuAr}` : ciu;
+
+        // En árabe se muestra únicamente el título árabe.
+        document.getElementById('out-es').style.display =
+          idiomaActual === 'ar' ? 'none' : '';
+        document.getElementById('out-ar').style.display = '';
+
+        // En árabe se muestra únicamente el nombre árabe de la ciudad.
+        document.getElementById('out-ubic').textContent =
+          idiomaActual === 'ar' ? (ciuAr || ciu) :
+          (ciuAr ? `${ciu} - ${ciuAr}` : ciu);
 
         const host = ['https://api', 'aladhan', 'com'].join('.');
         const url = `${host}/v1/calendarByCity/${anio}/${mes}?city=${encodeURIComponent(ciu)}&country=${encodeURIComponent(pais)}&method=${met}&school=0`;
@@ -839,6 +876,13 @@
       }
     }
 
+    // Registrar explícitamente las funciones para los botones de Android.
+    window.usarGPS = usarGPS;
+    window.generarTabla = generarTabla;
+    window.descargarPDF = descargarPDF;
+    window.descargarPNG = descargarPNG;
+    window.cambiarEstilo = cambiarEstilo;
+
     generarTabla(false);
   </script>
 
@@ -884,9 +928,7 @@
         if (idioma === 'ar') {
             // Se aprovecha la traducción española existente para inicializar
             // los elementos comunes sin perder los datos de los campos.
-            idiomaActual = 'es';
             if (aplicarIdiomaAnterior) aplicarIdiomaAnterior();
-            idiomaActual = 'ar';
 
             document.documentElement.lang = 'ar';
             document.documentElement.dir = 'rtl';
@@ -965,6 +1007,7 @@
       aplicar: 'Aplicar',
       cancelar: 'Cancelar',
       elegir: 'Elegir otra imagen',
+      quitar: '🗑️ Quitar logo',
       error: 'No se pudo abrir esta imagen.',
       grande: 'La imagen recortada es demasiado grande. Prueba con otra imagen.'
     },
@@ -976,6 +1019,7 @@
       aplicar: 'Apply',
       cancelar: 'Cancel',
       elegir: 'Choose another image',
+      quitar: '🗑️ Remove logo',
       error: 'Could not open this image.',
       grande: 'The cropped image is too large. Please try another image.'
     },
@@ -987,6 +1031,7 @@
       aplicar: 'تطبيق',
       cancelar: 'إلغاء',
       elegir: 'اختيار صورة أخرى',
+      quitar: '🗑️ إزالة الشعار',
       error: 'تعذر فتح هذه الصورة.',
       grande: 'الصورة بعد الاقتصاص كبيرة جداً. جرّب صورة أخرى.'
     }
@@ -1023,6 +1068,12 @@
     document.getElementById('editor-logo-aplicar').textContent = t.aplicar;
     document.getElementById('editor-logo-cancelar').textContent = t.cancelar;
     document.getElementById('editor-logo-elegir').textContent = t.elegir;
+    const botonQuitar = document.getElementById('btn-quitar-logo');
+    if (botonQuitar) {
+      botonQuitar.textContent = t.quitar;
+      botonQuitar.style.display =
+        imagenFinal.style.display === 'block' ? '' : 'none';
+    }
   }
 
   function dibujar() {
@@ -1055,6 +1106,24 @@
     traducirEditor();
     archivo.value = '';
     archivo.click();
+  };
+
+  window.quitarLogoPersonalizado = function () {
+    try {
+      localStorage.removeItem('logo-personalizado-rezos');
+    } catch (e) {
+      console.error('No se pudo borrar el logo guardado:', e);
+    }
+
+    imagenFinal.removeAttribute('src');
+    imagenFinal.style.display = 'none';
+
+    const botonQuitar = document.getElementById('btn-quitar-logo');
+    if (botonQuitar) botonQuitar.style.display = 'none';
+
+    imagen = null;
+    modal.style.display = 'none';
+    dibujar();
   };
 
   archivo.addEventListener('change', function () {
@@ -1141,6 +1210,8 @@
         }
         imagenFinal.src = data;
         imagenFinal.style.display = 'block';
+        const botonQuitar = document.getElementById('btn-quitar-logo');
+        if (botonQuitar) botonQuitar.style.display = '';
         modal.style.display = 'none';
       };
       lector.readAsDataURL(blob);
@@ -1170,6 +1241,8 @@
     if (guardado) {
       imagenFinal.src = guardado;
       imagenFinal.style.display = 'block';
+      const botonQuitar = document.getElementById('btn-quitar-logo');
+      if (botonQuitar) botonQuitar.style.display = '';
     }
   } catch (e) {}
 
