@@ -182,6 +182,69 @@
       opacity: .55;
       cursor: wait;
     }
+    .logo-personalizado {
+      display: none;
+      max-width: 100px;
+      max-height: 76px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      margin: 0 auto 5px;
+    }
+    .b-logo {
+      background: #0a4d2c;
+      color: #fff;
+      flex: 1;
+    }
+    #editor-logo {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      background: rgba(15, 23, 42, .94);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .editor-logo-caja {
+      width: min(100%, 430px);
+      max-height: 95vh;
+      overflow-y: auto;
+      background: white;
+      color: #1e293b;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+    #lienzo-recorte {
+      display: block;
+      width: min(100%, 320px);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      margin: 12px auto;
+      background: #f1f5f9;
+      border: 2px solid #0a4d2c;
+      border-radius: 10px;
+      touch-action: none;
+      cursor: grab;
+    }
+    .editor-logo-caja input[type="range"] {
+      width: 100%;
+      margin: 12px 0;
+    }
+    .editor-logo-botones {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .editor-logo-botones button {
+      flex: 1;
+      min-width: 110px;
+    }
+    .editor-aplicar { background: #166534; color: white; }
+    .editor-cancelar { background: #475569; color: white; }
+
   </style>
 
 <meta name="description" content="فاعل الصلاة - Crea horarios mensuales de oración islámica en formato A4. Consulta Fajr, Shuruk, Dhuhr, Asr, Maghrib e Isha.">
@@ -254,6 +317,7 @@
       <button class="b-gen" onclick="generarTabla(true)">🔄 Actualizar Tabla</button>
       <button class="b-pdf" id="btn-pdf" onclick="descargarPDF()">📥 Descargar PDF A4</button>
       <button class="b-png" id="btn-png" onclick="descargarPNG()">🖼️ Descargar PNG</button>
+      <button class="b-logo" id="btn-logo" onclick="abrirEditorLogo()">🖼️ Subir y recortar logo</button>
       <a class="b-apk" href="https://github.com/mohaosam95-svg/Rezos-A4/releases/download/ultima-version/app-debug.apk" target="_blank" rel="noopener">📱 Descargar APK Android</a>
     </div>
     <div id="aviso-estado"></div>
@@ -262,10 +326,27 @@
     <span id="texto-contacto">Contacto:</span>
     <a href="mailto:Mezquitalsunnah@gmail.com">Mezquitalsunnah@gmail.com</a>
   </div>
+  <div id="editor-logo" role="dialog" aria-modal="true" aria-labelledby="editor-logo-titulo">
+    <div class="editor-logo-caja">
+      <h2 id="editor-logo-titulo">Recortar logo</h2>
+      <p id="editor-logo-ayuda">Arrastra la imagen y ajusta el zoom para elegir el espacio.</p>
+      <canvas id="lienzo-recorte" width="320" height="320"></canvas>
+      <label id="editor-logo-zoom" for="zoom-logo">Ampliar o reducir</label>
+      <input id="zoom-logo" type="range" min="1" max="3" step="0.05" value="1">
+      <div class="editor-logo-botones">
+        <button type="button" class="editor-aplicar" id="editor-logo-aplicar">Aplicar</button>
+        <button type="button" class="editor-cancelar" id="editor-logo-cancelar">Cancelar</button>
+      </div>
+      <label for="archivo-logo" id="editor-logo-elegir" style="margin-top:12px">Elegir otra imagen</label>
+      <input id="archivo-logo" type="file" accept="image/*">
+    </div>
+  </div>
+
   <div class="scroll-box">
     <div id="cartel">
       <div>
         <div class="header-box">
+          <img id="logo-personalizado" class="logo-personalizado" alt="Logo personalizado">
           <div class="tit-es" id="out-es">Comunidad Islámica Al-Sunnah</div>
           <div class="tit-ar" id="out-ar">الجمعية الإسلامية السنة</div>
           <div class="ubic-pill">📍 <span id="out-ubic">Valdepeñas - فالديبيناس</span></div>
@@ -408,12 +489,69 @@
       }
     };
 
+    traducciones.ar = {
+      ...traducciones.es,
+      titulo: 'فاعل الصلاة',
+      configuracion: 'إعداد جدول أوقات الصلاة الشهري',
+      contacto: 'للتواصل:',
+      tituloEs: 'العنوان بالإسبانية',
+      tituloAr: 'العنوان بالعربية',
+      ciudadEs: 'المدينة بالإسبانية',
+      ciudadAr: 'المدينة بالعربية',
+      pais: 'الدولة',
+      mes: 'الشهر والسنة',
+      metodo: 'طريقة الحساب',
+      estilo: 'التصميم المرئي (12 تصميماً)',
+      gps: '📍 تحديد الموقع',
+      actualizar: '🔄 تحديث الجدول',
+      pdf: '📥 تحميل PDF بحجم A4',
+      png: '🖼️ تحميل صورة PNG',
+      estilos: [
+        '🌿 1. أخضر المسجد الكلاسيكي',
+        '🌌 2. الأزرق الملكي والليل',
+        '🏜️ 3. الرمل والصحراء',
+        '🍷 4. العنابي والذهبي',
+        '🖤 5. الأسود والذهبي',
+        '💎 6. الفيروزي الزمردي',
+        '🔮 7. الأرجواني الملكي',
+        '🫒 8. الزيتوني الأندلسي',
+        '🧱 9. طيني قرطبة',
+        '🌤️ 10. سماء المدينة',
+        '🤍 11. الرخام الأبيض والفضي',
+        '🌙 12. الليل الداكن للشاشات'
+      ],
+      metodos: [
+        'رابطة العالم الإسلامي (إسبانيا)',
+        'الجمعية الإسلامية لأمريكا الشمالية',
+        'أم القرى',
+        'الهيئة المصرية العامة'
+      ],
+      estiloOk: '✅ تم تطبيق التصميم بنجاح',
+      sinGps: '❌ المتصفح لا يدعم تحديد الموقع',
+      gpsCargando: '⏳ جارٍ تحديد موقعك...',
+      ciudadError: '❌ تعذر الحصول على اسم المدينة',
+      permiso: '❌ يرجى السماح باستخدام الموقع',
+      calculando: '⏳ جارٍ حساب أوقات الصلاة...',
+      actualizado: '✅ تم تحديث الجدول بنجاح',
+      noHorarios: '❌ لم يتم العثور على الأوقات. تحقق من المدينة والإنترنت.',
+      archivoAndroid: '✅ تم حفظ الملف في المستندات:',
+      archivoListo: '✅ الملف جاهز.',
+      tituloArchivo: 'جدول أوقات الصلاة A4',
+      carga: 'جارٍ إعداد جدول الصلاة...',
+      pdfCarga: 'جارٍ إعداد ملف PDF...',
+      pngCarga: 'جارٍ إعداد صورة PNG...',
+      errorPdf: '❌ تعذر حفظ ملف PDF: ',
+      errorPng: '❌ تعذر حفظ صورة PNG: ',
+      noComponente: 'تعذر تحميل المكوّن: '
+    };
+
     function tr(clave) {
-      return traducciones[idiomaActual][clave] || traducciones.es[clave] || clave;
+      const idioma = traducciones[idiomaActual] || traducciones.es;
+      return idioma[clave] || traducciones.es[clave] || clave;
     }
 
     function aplicarIdioma() {
-      const t = traducciones[idiomaActual];
+      const t = traducciones[idiomaActual] || traducciones.es;
       document.documentElement.lang = idiomaActual;
       document.title = t.titulo;
 
@@ -469,6 +607,8 @@
 
 
     const MESES_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const MESES_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const DIAS_AR = { Sunday:'الأحد', Monday:'الإثنين', Tuesday:'الثلاثاء', Wednesday:'الأربعاء', Thursday:'الخميس', Friday:'الجمعة', Saturday:'السبت' };
 
     function mostrarAviso(texto, tipo = 'ok') {
@@ -531,7 +671,9 @@
         const json = await res.json();
         const dias = json.data;
 
-        const mesGregAr = MESES_AR[Number(mes) - 1];
+        const indiceMes = Number(mes) - 1;
+        const mesGregAr = (idiomaActual === 'ar' ? MESES_AR :
+          idiomaActual === 'en' ? MESES_EN : MESES_ES)[indiceMes];
         document.getElementById('th-mes').textContent = mesGregAr;
 
         const hijriInicio = dias[0].date.hijri;
@@ -541,7 +683,12 @@
         const tituloHijri = hijriInicio.month.ar === hijriFin.month.ar
           ? `${hijriInicio.month.ar} ${hijriFin.year} هـ`
           : `${hijriInicio.month.ar}، ${hijriFin.month.ar} ${hijriFin.year} هـ`;
-        document.getElementById('out-sub').textContent = `أوقات الصلاة ${tituloHijri} | ${mesGregAr} ${anio}`;
+        const subtitulo = idiomaActual === 'ar'
+          ? `أوقات الصلاة ${tituloHijri} | ${mesGregAr} ${anio}`
+          : idiomaActual === 'en'
+            ? `Prayer times ${tituloHijri} | ${mesGregAr} ${anio}`
+            : `Horarios de oración ${tituloHijri} | ${mesGregAr} ${anio}`;
+        document.getElementById('out-sub').textContent = subtitulo;
 
         document.getElementById('tbody-rezos').innerHTML = dias.map(d => {
           const gDia = Number(d.date.gregorian.day);
@@ -804,6 +951,238 @@
     // Activar el idioma guardado al iniciar.
     if (!['es', 'en', 'ar'].includes(idiomaActual)) idiomaActual = 'es';
     window.aplicarIdioma();
+})();
+</script>
+
+<script>
+(function () {
+  const textos = {
+    es: {
+      boton: '🖼️ Subir y recortar logo',
+      titulo: 'Recortar logo',
+      ayuda: 'Arrastra la imagen y ajusta el zoom para elegir el espacio.',
+      zoom: 'Ampliar o reducir',
+      aplicar: 'Aplicar',
+      cancelar: 'Cancelar',
+      elegir: 'Elegir otra imagen',
+      error: 'No se pudo abrir esta imagen.',
+      grande: 'La imagen recortada es demasiado grande. Prueba con otra imagen.'
+    },
+    en: {
+      boton: '🖼️ Upload and crop logo',
+      titulo: 'Crop logo',
+      ayuda: 'Drag the image and adjust the zoom to choose the area.',
+      zoom: 'Zoom in or out',
+      aplicar: 'Apply',
+      cancelar: 'Cancel',
+      elegir: 'Choose another image',
+      error: 'Could not open this image.',
+      grande: 'The cropped image is too large. Please try another image.'
+    },
+    ar: {
+      boton: '🖼️ رفع الشعار واقتصاصه',
+      titulo: 'اقتصاص الشعار',
+      ayuda: 'حرّك الصورة واضبط التكبير لاختيار الجزء المطلوب.',
+      zoom: 'تكبير أو تصغير',
+      aplicar: 'تطبيق',
+      cancelar: 'إلغاء',
+      elegir: 'اختيار صورة أخرى',
+      error: 'تعذر فتح هذه الصورة.',
+      grande: 'الصورة بعد الاقتصاص كبيرة جداً. جرّب صورة أخرى.'
+    }
+  };
+
+  const modal = document.getElementById('editor-logo');
+  const canvas = document.getElementById('lienzo-recorte');
+  const ctx = canvas.getContext('2d');
+  const archivo = document.getElementById('archivo-logo');
+  const zoom = document.getElementById('zoom-logo');
+  const imagenFinal = document.getElementById('logo-personalizado');
+  const W = canvas.width;
+  const H = canvas.height;
+
+  let imagen = null;
+  let escalaBase = 1;
+  let escala = 1;
+  let x = 0;
+  let y = 0;
+  let arrastrando = false;
+  let anteriorX = 0;
+  let anteriorY = 0;
+
+  function idioma() {
+    return textos[idiomaActual] ? idiomaActual : 'es';
+  }
+
+  function traducirEditor() {
+    const t = textos[idioma()];
+    document.getElementById('btn-logo').textContent = t.boton;
+    document.getElementById('editor-logo-titulo').textContent = t.titulo;
+    document.getElementById('editor-logo-ayuda').textContent = t.ayuda;
+    document.getElementById('editor-logo-zoom').textContent = t.zoom;
+    document.getElementById('editor-logo-aplicar').textContent = t.aplicar;
+    document.getElementById('editor-logo-cancelar').textContent = t.cancelar;
+    document.getElementById('editor-logo-elegir').textContent = t.elegir;
+  }
+
+  function dibujar() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    if (!imagen) return;
+    const ancho = imagen.naturalWidth * escala;
+    const alto = imagen.naturalHeight * escala;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.clip();
+    ctx.drawImage(imagen, x, y, ancho, alto);
+    ctx.restore();
+  }
+
+  function prepararImagen(img) {
+    imagen = img;
+    escalaBase = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+    escala = escalaBase;
+    zoom.value = '1';
+    x = (W - img.naturalWidth * escala) / 2;
+    y = (H - img.naturalHeight * escala) / 2;
+    dibujar();
+  }
+
+  window.abrirEditorLogo = function () {
+    modal.style.display = 'flex';
+    traducirEditor();
+    archivo.value = '';
+    archivo.click();
+  };
+
+  archivo.addEventListener('change', function () {
+    const file = archivo.files && archivo.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert(textos[idioma()].error);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      prepararImagen(img);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      alert(textos[idioma()].error);
+    };
+    img.src = url;
+  });
+
+  zoom.addEventListener('input', function () {
+    if (!imagen) return;
+    const centroX = W / 2;
+    const centroY = H / 2;
+    const factor = Number(zoom.value);
+    const nuevaEscala = escalaBase * factor;
+    const proporcion = nuevaEscala / escala;
+    x = centroX - (centroX - x) * proporcion;
+    y = centroY - (centroY - y) * proporcion;
+    escala = nuevaEscala;
+    dibujar();
+  });
+
+  canvas.addEventListener('pointerdown', function (e) {
+    if (!imagen) return;
+    arrastrando = true;
+    anteriorX = e.clientX;
+    anteriorY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!arrastrando) return;
+    const rect = canvas.getBoundingClientRect();
+    const factorX = W / rect.width;
+    const factorY = H / rect.height;
+    x += (e.clientX - anteriorX) * factorX;
+    y += (e.clientY - anteriorY) * factorY;
+    anteriorX = e.clientX;
+    anteriorY = e.clientY;
+    dibujar();
+  });
+
+  function terminarArrastre() {
+    arrastrando = false;
+  }
+  canvas.addEventListener('pointerup', terminarArrastre);
+  canvas.addEventListener('pointercancel', terminarArrastre);
+
+  document.getElementById('editor-logo-aplicar').addEventListener('click', function () {
+    if (!imagen) {
+      archivo.click();
+      return;
+    }
+    canvas.toBlob(function (blob) {
+      if (!blob) {
+        alert(textos[idioma()].error);
+        return;
+      }
+      const lector = new FileReader();
+      lector.onload = function () {
+        const data = lector.result;
+        if (data.length > 1500000) {
+          alert(textos[idioma()].grande);
+          return;
+        }
+        try {
+          localStorage.setItem('logo-personalizado-rezos', data);
+        } catch (e) {
+          alert(textos[idioma()].grande);
+          return;
+        }
+        imagenFinal.src = data;
+        imagenFinal.style.display = 'block';
+        modal.style.display = 'none';
+      };
+      lector.readAsDataURL(blob);
+    }, 'image/png');
+  });
+
+  document.getElementById('editor-logo-cancelar').addEventListener('click', function () {
+    modal.style.display = 'none';
+  });
+
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) modal.style.display = 'none';
+  });
+
+  // El botón de descarga de APK solo se oculta en la aplicación Android.
+  try {
+    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+        && window.Capacitor.isNativePlatform()) {
+      const botonApk = document.querySelector('.b-apk');
+      if (botonApk) botonApk.remove();
+    }
+  } catch (e) {}
+
+  // Restaurar el logo elegido anteriormente.
+  try {
+    const guardado = localStorage.getItem('logo-personalizado-rezos');
+    if (guardado) {
+      imagenFinal.src = guardado;
+      imagenFinal.style.display = 'block';
+    }
+  } catch (e) {}
+
+  // Actualizar también los textos del editor al cambiar de idioma.
+  const aplicarAnterior = window.aplicarIdioma;
+  if (typeof aplicarAnterior === 'function') {
+    window.aplicarIdioma = function () {
+      aplicarAnterior();
+      traducirEditor();
+    };
+  }
+
+  traducirEditor();
 })();
 </script>
 
