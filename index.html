@@ -696,8 +696,13 @@
 
     const edicionesTabla = Object.create(null);
 
+    function escaparTextoHTML(valor) {
+      return String(valor).replace(/[&<>\"']/g, caracter => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[caracter]));
+    }
+
     function aplicarEdicionesCelda(clave, valor) {
-      return Object.prototype.hasOwnProperty.call(edicionesTabla, clave) ? edicionesTabla[clave] : valor;
+      const contenido = Object.prototype.hasOwnProperty.call(edicionesTabla, clave) ? edicionesTabla[clave] : valor;
+      return escaparTextoHTML(contenido);
     }
 
     function enlazarConfiguracionEditable() {
@@ -776,9 +781,9 @@
           ? `${hijriInicio.month.ar} ${hijriFin.year} هـ`
           : `${hijriInicio.month.ar}، ${hijriFin.month.ar} ${hijriFin.year} هـ`;
         const subtitulo = idiomaActual === 'ar'
-          ? `أوقات الصلاة ${tituloHijri} | ${mesGregAr} ${anio}`
+          ? `${tituloHijri} | ${mesGregAr} ${anio}`
           : idiomaActual === 'en'
-            ? `Prayer times ${tituloHijri} | ${mesGregAr} ${anio}`
+            ? `${tituloHijri} | ${mesGregAr} ${anio}`
             : `${tituloHijri} | ${mesGregAr} ${anio}`;
         document.getElementById('out-sub').textContent = subtitulo;
 
