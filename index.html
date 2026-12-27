@@ -85,7 +85,10 @@
     .sub-meses { text-align: center; font-size: 1.18rem; font-weight: 800; color: #111; margin: 12px 0 6px; direction: rtl; }
     #cartel > table { width: 100%; flex: 1 1 0; min-height: 0; height: 0; table-layout: fixed; border-collapse: collapse; direction: rtl; background: #fff; border: 2px solid var(--borde); font-size: 0.78rem; }
     #cartel th { background: var(--prim); color: #fff; padding: 3px 2px; border: 1px solid var(--sec); font-weight: 700; font-size: 0.78rem; line-height: 1.05; }
-    #cartel td { text-align: center; padding: 1px 2px; border: 1px solid #94a3b8; font-weight: 700; color: var(--txt-td); line-height: 1.05; font-size: 0.76rem; }\n    #cartel [contenteditable="true"] { cursor: text; outline: none; border-radius: 3px; }\n    #cartel [contenteditable="true"]:focus { outline: 2px solid var(--sec); outline-offset: -2px; background: #fff7cc !important; color: #111 !important; }\n    #cartel [contenteditable="true"]:hover { box-shadow: inset 0 0 0 1px rgba(201,162,39,.45); }
+    #cartel td { text-align: center; padding: 1px 2px; border: 1px solid #94a3b8; font-weight: 700; color: var(--txt-td); line-height: 1.05; font-size: 0.76rem; }
+    #cartel [contenteditable="true"] { cursor: text; outline: none; border-radius: 3px; }
+    #cartel [contenteditable="true"]:focus { outline: 2px solid var(--sec); outline-offset: -2px; background: #fff7cc !important; color: #111 !important; }
+    #cartel [contenteditable="true"]:hover { box-shadow: inset 0 0 0 1px rgba(201,162,39,.45); }
     tr:nth-child(odd) td { background: var(--bg1); }
     tr:nth-child(even) td { background: var(--bg2); }
     tr.viernes td { color: var(--txt-viernes); }
@@ -691,7 +694,45 @@
       }, () => mostrarAviso(tr('permiso'), 'error'));
     }
 
-    const edicionesTabla = Object.create(null);\n\n    function aplicarEdicionesCelda(clave, valor) {\n      return Object.prototype.hasOwnProperty.call(edicionesTabla, clave) ? edicionesTabla[clave] : valor;\n    }\n\n    function enlazarConfiguracionEditable() {\n      const pares = [["in-es","out-es"],["in-ar","out-ar"]];\n      pares.forEach(([entrada,salida]) => {\n        const input = document.getElementById(entrada);\n        const output = document.getElementById(salida);\n        input.addEventListener("input", () => { output.textContent = input.value; });\n        output.addEventListener("input", () => { input.value = output.textContent; });\n        output.addEventListener("blur", () => { input.value = output.textContent.trim(); });\n      });\n      document.getElementById("in-ciu").addEventListener("input", actualizarUbicacionDesdeConfig);\n      document.getElementById("in-ciu-ar").addEventListener("input", actualizarUbicacionDesdeConfig);\n      document.getElementById("out-ubic").addEventListener("input", () => {\n        const partes = document.getElementById("out-ubic").textContent.split(" - ");\n        if (idiomaActual === "ar") document.getElementById("in-ciu-ar").value = partes.join(" - ").trim();\n        else { document.getElementById("in-ciu").value = (partes[0] || "").trim(); document.getElementById("in-ciu-ar").value = (partes.slice(1).join(" - ") || "").trim(); }\n      });\n    }\n\n    function actualizarUbicacionDesdeConfig() {\n      const ciu = document.getElementById("in-ciu").value;\n      const ciuAr = document.getElementById("in-ciu-ar").value;\n      document.getElementById("out-ubic").textContent = idiomaActual === "ar" ? (ciuAr || ciu) : (ciuAr ? `${ciu} - ${ciuAr}` : ciu);\n    }\n\n    enlazarConfiguracionEditable();\n\n    document.getElementById("tbody-rezos").addEventListener("input", event => {\n      const celda = event.target.closest("[data-edit-key]");\n      if (!celda) return;\n      edicionesTabla[celda.dataset.editKey] = celda.textContent.trim();\n    });\n\n    async function generarTabla(notificar = false) {
+    const edicionesTabla = Object.create(null);
+
+    function aplicarEdicionesCelda(clave, valor) {
+      return Object.prototype.hasOwnProperty.call(edicionesTabla, clave) ? edicionesTabla[clave] : valor;
+    }
+
+    function enlazarConfiguracionEditable() {
+      const pares = [["in-es","out-es"],["in-ar","out-ar"]];
+      pares.forEach(([entrada,salida]) => {
+        const input = document.getElementById(entrada);
+        const output = document.getElementById(salida);
+        input.addEventListener("input", () => { output.textContent = input.value; });
+        output.addEventListener("input", () => { input.value = output.textContent; });
+        output.addEventListener("blur", () => { input.value = output.textContent.trim(); });
+      });
+      document.getElementById("in-ciu").addEventListener("input", actualizarUbicacionDesdeConfig);
+      document.getElementById("in-ciu-ar").addEventListener("input", actualizarUbicacionDesdeConfig);
+      document.getElementById("out-ubic").addEventListener("input", () => {
+        const partes = document.getElementById("out-ubic").textContent.split(" - ");
+        if (idiomaActual === "ar") document.getElementById("in-ciu-ar").value = partes.join(" - ").trim();
+        else { document.getElementById("in-ciu").value = (partes[0] || "").trim(); document.getElementById("in-ciu-ar").value = (partes.slice(1).join(" - ") || "").trim(); }
+      });
+    }
+
+    function actualizarUbicacionDesdeConfig() {
+      const ciu = document.getElementById("in-ciu").value;
+      const ciuAr = document.getElementById("in-ciu-ar").value;
+      document.getElementById("out-ubic").textContent = idiomaActual === "ar" ? (ciuAr || ciu) : (ciuAr ? `${ciu} - ${ciuAr}` : ciu);
+    }
+
+    enlazarConfiguracionEditable();
+
+    document.getElementById("tbody-rezos").addEventListener("input", event => {
+      const celda = event.target.closest("[data-edit-key]");
+      if (!celda) return;
+      edicionesTabla[celda.dataset.editKey] = celda.textContent.trim();
+    });
+
+    async function generarTabla(notificar = false) {
       if (notificar) mostrarAviso(tr('calculando'), 'cargando');
       try {
         const es = document.getElementById('in-es').value;
