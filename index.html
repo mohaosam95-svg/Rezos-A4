@@ -85,7 +85,7 @@
     .sub-meses { text-align: center; font-size: 1.18rem; font-weight: 800; color: #111; margin: 12px 0 6px; direction: rtl; }
     #cartel > table { width: 100%; flex: 1 1 0; min-height: 0; height: 0; table-layout: fixed; border-collapse: collapse; direction: rtl; background: #fff; border: 2px solid var(--borde); font-size: 0.78rem; }
     #cartel th { background: var(--prim); color: #fff; padding: 3px 2px; border: 1px solid var(--sec); font-weight: 700; font-size: 0.78rem; line-height: 1.05; }
-    #cartel td { text-align: center; padding: 1px 2px; border: 1px solid #94a3b8; font-weight: 700; color: var(--txt-td); line-height: 1.05; font-size: 0.76rem; }
+    #cartel td { text-align: center; padding: 1px 2px; border: 1px solid #94a3b8; font-weight: 700; color: var(--txt-td); line-height: 1.05; font-size: 0.76rem; }\n    #cartel [contenteditable="true"] { cursor: text; outline: none; border-radius: 3px; }\n    #cartel [contenteditable="true"]:focus { outline: 2px solid var(--sec); outline-offset: -2px; background: #fff7cc !important; color: #111 !important; }\n    #cartel [contenteditable="true"]:hover { box-shadow: inset 0 0 0 1px rgba(201,162,39,.45); }
     tr:nth-child(odd) td { background: var(--bg1); }
     tr:nth-child(even) td { background: var(--bg2); }
     tr.viernes td { color: var(--txt-viernes); }
@@ -389,9 +389,9 @@
               <div class="tit-ar" id="out-ar">الجمعية الإسلامية السنة</div>
             </div>
           </div>
-          <div class="ubic-pill">📍 <span id="out-ubic">Valdepeñas - فالديبيناس</span></div>
+          <div class="ubic-pill">📍 <span id="out-ubic" contenteditable="true" spellcheck="false">Valdepeñas - فالديبيناس</span></div>
         </div>
-        <div class="sub-meses" id="out-sub">Cargando calendario...</div>
+        <div class="sub-meses" id="out-sub" contenteditable="true" spellcheck="false">Cargando calendario...</div>
       </div>
       <table>
         <thead>
@@ -691,7 +691,7 @@
       }, () => mostrarAviso(tr('permiso'), 'error'));
     }
 
-    async function generarTabla(notificar = false) {
+    const edicionesTabla = Object.create(null);\n\n    function aplicarEdicionesCelda(clave, valor) {\n      return Object.prototype.hasOwnProperty.call(edicionesTabla, clave) ? edicionesTabla[clave] : valor;\n    }\n\n    function enlazarConfiguracionEditable() {\n      const pares = [["in-es","out-es"],["in-ar","out-ar"]];\n      pares.forEach(([entrada,salida]) => {\n        const input = document.getElementById(entrada);\n        const output = document.getElementById(salida);\n        input.addEventListener("input", () => { output.textContent = input.value; });\n        output.addEventListener("input", () => { input.value = output.textContent; });\n        output.addEventListener("blur", () => { input.value = output.textContent.trim(); });\n      });\n      document.getElementById("in-ciu").addEventListener("input", actualizarUbicacionDesdeConfig);\n      document.getElementById("in-ciu-ar").addEventListener("input", actualizarUbicacionDesdeConfig);\n      document.getElementById("out-ubic").addEventListener("input", () => {\n        const partes = document.getElementById("out-ubic").textContent.split(" - ");\n        if (idiomaActual === "ar") document.getElementById("in-ciu-ar").value = partes.join(" - ").trim();\n        else { document.getElementById("in-ciu").value = (partes[0] || "").trim(); document.getElementById("in-ciu-ar").value = (partes.slice(1).join(" - ") || "").trim(); }\n      });\n    }\n\n    function actualizarUbicacionDesdeConfig() {\n      const ciu = document.getElementById("in-ciu").value;\n      const ciuAr = document.getElementById("in-ciu-ar").value;\n      document.getElementById("out-ubic").textContent = idiomaActual === "ar" ? (ciuAr || ciu) : (ciuAr ? `${ciu} - ${ciuAr}` : ciu);\n    }\n\n    enlazarConfiguracionEditable();\n\n    document.getElementById("tbody-rezos").addEventListener("input", event => {\n      const celda = event.target.closest("[data-edit-key]");\n      if (!celda) return;\n      edicionesTabla[celda.dataset.editKey] = celda.textContent.trim();\n    });\n\n    async function generarTabla(notificar = false) {
       if (notificar) mostrarAviso(tr('calculando'), 'cargando');
       try {
         const es = document.getElementById('in-es').value;
@@ -738,26 +738,30 @@
           ? `أوقات الصلاة ${tituloHijri} | ${mesGregAr} ${anio}`
           : idiomaActual === 'en'
             ? `Prayer times ${tituloHijri} | ${mesGregAr} ${anio}`
-            : `Horarios de oración ${tituloHijri} | ${mesGregAr} ${anio}`;
+            : `${tituloHijri} | ${mesGregAr} ${anio}`;
         document.getElementById('out-sub').textContent = subtitulo;
 
         document.getElementById('tbody-rezos').innerHTML = dias.map(d => {
           const gDia = Number(d.date.gregorian.day);
           const hDia = Number(d.date.hijri.day);
           const diaSemEn = d.date.gregorian.weekday.en;
+          const fechaClave = d.date.gregorian.date || `${d.date.gregorian.year}-${mes}-${String(gDia).padStart(2,'0')}`;
           const esViernes = diaSemEn === 'Friday';
-          const celdaHijri = hDia === 1 ? `<td class="mes-nuevo">${d.date.hijri.month.ar}</td>` : `<td>${hDia}</td>`;
-
+          const celda = (campo, valor, clase = '') => {
+            const clave = `${fechaClave}:${campo}`;
+            const texto = aplicarEdicionesCelda(clave, valor);
+            return `<td class="${clase}" contenteditable="true" spellcheck="false" data-edit-key="${clave}">${texto}</td>`;
+          };
           return `<tr class="${esViernes ? 'viernes' : ''}">
-            <td>${gDia}</td>
-            ${celdaHijri}
-            <td>${DIAS_AR[diaSemEn] || diaSemEn}</td>
-            <td>${f12(d.timings.Fajr)}</td>
-            <td>${f12(d.timings.Sunrise)}</td>
-            <td>${f12(d.timings.Dhuhr)}</td>
-            <td>${f12(d.timings.Asr)}</td>
-            <td>${f12(d.timings.Maghrib)}</td>
-            <td>${f12(d.timings.Isha)}</td>
+            ${celda('gregoriano', gDia)}
+            ${celda('hijri', hDia === 1 ? d.date.hijri.month.ar : hDia, hDia === 1 ? 'mes-nuevo' : '')}
+            ${celda('dia', DIAS_AR[diaSemEn] || diaSemEn)}
+            ${celda('fajr', f12(d.timings.Fajr))}
+            ${celda('sunrise', f12(d.timings.Sunrise))}
+            ${celda('dhuhr', f12(d.timings.Dhuhr))}
+            ${celda('asr', f12(d.timings.Asr))}
+            ${celda('maghrib', f12(d.timings.Maghrib))}
+            ${celda('isha', f12(d.timings.Isha))}
           </tr>`;
         }).join('');
 
