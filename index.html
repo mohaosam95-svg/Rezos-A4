@@ -947,6 +947,12 @@
     window.descargarPNG = descargarPNG;
     window.cambiarEstilo = cambiarEstilo;
 
+    // Seleccionar automáticamente el mes y año locales al abrir la aplicación.
+    // Así la tabla nunca queda anclada a un mes fijo en el HTML.
+    const fechaActual = new Date();
+    const mesActual = `${fechaActual.getFullYear()}-${String(fechaActual.getMonth() + 1).padStart(2, '0')}`;
+    document.getElementById('in-mes').value = mesActual;
+
     generarTabla(false);
   </script>
 
