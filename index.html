@@ -471,108 +471,125 @@
 
 
 
-    /* ESTILO 13 — marco original intacto; sustituye solo banda de fecha y tabla */
+    /* ESTILO 13 — plantilla original intacta; se sustituyen únicamente fecha y tabla */
     body.azul-ornamental #cartel {
       position: relative !important;
+      box-sizing: border-box !important;
       display: block !important;
       width: 794px !important;
-      height: 1123px !important;
+      height: 1065px !important;
+      min-height: 1065px !important;
+      max-height: 1065px !important;
+      margin: 29px auto !important;
       padding: 0 !important;
-      margin: 0 auto !important;
+      overflow: hidden !important;
       border: 0 !important;
       outline: 0 !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      overflow: hidden !important;
-      background-color: #fff !important;
-      background-image:
-        linear-gradient(#fff, #fff),
-        url("Screenshot_20261204_134146_ChatGPT.jpg") !important;
-      background-repeat: no-repeat, no-repeat !important;
-      background-size: 89.5% 71.2%, 100% 100% !important;
-      background-position: left 5.3% top 20.55%, center center !important;
+      background: #fff url("Screenshot_20261204_134146_ChatGPT.jpg") center center / 100% 100% no-repeat !important;
     }
     body.azul-ornamental #cartel::before,
     body.azul-ornamental #cartel::after { content: none !important; display: none !important; }
-    body.azul-ornamental #cartel > div:first-child { display: contents !important; }
     body.azul-ornamental #cartel .header-box { display: none !important; }
+    body.azul-ornamental #cartel > div:first-child {
+      position: static !important;
+      display: block !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
     body.azul-ornamental #cartel .sub-meses {
       position: absolute !important;
-      z-index: 4 !important;
-      top: 14.15% !important;
-      left: 8.5% !important;
-      width: 83% !important;
+      z-index: 5 !important;
+      top: 14.25% !important;
+      left: 9.5% !important;
+      width: 81% !important;
       height: 4.45% !important;
-      margin: 0 !important;
-      padding: 2px 8px !important;
+      box-sizing: border-box !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      text-align: center !important;
-      border: 1.5px solid #d5a63b !important;
-      border-radius: 24px !important;
+      margin: 0 !important;
+      padding: 2px 8px !important;
+      overflow: hidden !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+      border-radius: 26px !important;
       background: #fffdf5 !important;
-      color: #111827 !important;
-      font-family: 'Cairo', sans-serif !important;
-      font-size: 21px !important;
+      color: #101827 !important;
+      text-shadow: none !important;
+      font-family: 'Cairo', Arial, sans-serif !important;
+      font-size: 20px !important;
       font-weight: 900 !important;
       line-height: 1.1 !important;
-      white-space: nowrap !important;
-      overflow: hidden !important;
+      text-align: center !important;
     }
     body.azul-ornamental #cartel > table {
       position: absolute !important;
-      z-index: 4 !important;
-      top: 20.55% !important;
-      left: 5.3% !important;
-      width: 89.5% !important;
-      height: 71.2% !important;
+      z-index: 5 !important;
+      top: 19.05% !important;
+      left: 5.15% !important;
+      width: 89.7% !important;
+      height: 65.35% !important;
+      box-sizing: border-box !important;
+      display: table !important;
       margin: 0 !important;
       padding: 0 !important;
-      display: table !important;
       table-layout: fixed !important;
       border-collapse: collapse !important;
+      border-spacing: 0 !important;
       direction: rtl !important;
       background: #fff !important;
-      border: 2px solid #bd8b28 !important;
+      border: 1px solid #c99a35 !important;
       box-shadow: none !important;
-      font-size: 15px !important;
+      font-family: 'Cairo', Arial, sans-serif !important;
     }
-    body.azul-ornamental #cartel thead { display: table-header-group !important; }
-    body.azul-ornamental #cartel tbody { display: table-row-group !important; }
-    body.azul-ornamental #cartel tr { height: auto !important; }
-    body.azul-ornamental #cartel th {
-      height: 4.5% !important;
-      padding: 2px 1px !important;
+    body.azul-ornamental #cartel > table thead { display: table-header-group !important; }
+    body.azul-ornamental #cartel > table tbody { display: table-row-group !important; }
+    body.azul-ornamental #cartel > table tr { height: auto !important; }
+    body.azul-ornamental #cartel > table th {
+      height: 5.8% !important;
+      box-sizing: border-box !important;
+      padding: 1px !important;
       background: #073b78 !important;
       color: #fff !important;
       border: 1px solid #d5a63b !important;
-      font-size: 16px !important;
-      line-height: 1.05 !important;
+      font-size: 14px !important;
       font-weight: 900 !important;
-    }
-    body.azul-ornamental #cartel td {
-      padding: 1px 1px !important;
-      border: 1px solid #c99a35 !important;
-      color: #111827 !important;
-      font-size: 12px !important;
       line-height: 1.05 !important;
-      font-weight: 800 !important;
       text-align: center !important;
+      vertical-align: middle !important;
     }
-    body.azul-ornamental #cartel tbody tr:nth-child(odd) td { background: #fffefa !important; }
-    body.azul-ornamental #cartel tbody tr:nth-child(even) td { background: #dcefff !important; }
-    body.azul-ornamental #cartel td.mes-nuevo { background: #fff0b8 !important; color: #073b78 !important; }
+    body.azul-ornamental #cartel > table td {
+      box-sizing: border-box !important;
+      padding: 0 1px !important;
+      background: #fffefa !important;
+      color: #111827 !important;
+      border: 1px solid #c99a35 !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      line-height: 1 !important;
+      text-align: center !important;
+      vertical-align: middle !important;
+    }
+    body.azul-ornamental #cartel > table tbody tr:nth-child(even) td { background: #dcefff !important; }
+    body.azul-ornamental #cartel > table td.mes-nuevo { background: #fff0b8 !important; color: #073b78 !important; }
+    body.azul-ornamental #cartel > table tr.viernes td { font-weight: 900 !important; }
     @media print {
       body.azul-ornamental #cartel {
-        background-image:
-          linear-gradient(#fff, #fff),
-          url("Screenshot_20261204_134146_ChatGPT.jpg") !important;
-        background-size: 89.5% 71.2%, 100% 100% !important;
-        background-position: left 5.3% top 20.55%, center center !important;
+        width: 794px !important;
+        height: 1065px !important;
+        margin: 29px auto !important;
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
       }
     }
-  </style>
+    </style>
 
 <meta name="description" content="فاعل الصلاة: crea calendarios mensuales de oración islámica con horarios de Fajr, Shuruk, Dhuhr, Asr, Maghrib e Isha según tu ciudad. Personaliza el diseño y descarga tu calendario en PDF o PNG A4.">
 <meta name="keywords" content="فاعل الصلاة, horarios de oración, calendario islámico, horarios de salat, tabla mensual de rezos, Fajr, Dhuhr, Asr, Maghrib, Isha">
