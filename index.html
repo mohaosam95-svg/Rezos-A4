@@ -19,6 +19,54 @@
     body.medina { --prim: #0369a1; --sec: #eab308; --bg1: #f8fafc; --bg2: #e0f2fe; --borde: #075985; --fondo-cartel: #f0f9ff; }
     body.marmol { --prim: #334155; --sec: #94a3b8; --bg1: #ffffff; --bg2: #f1f5f9; --borde: #475569; --fondo-cartel: #f8fafc; }
     body.noche-tv { --prim: #d4af37; --sec: #facc15; --bg1: #0f172a; --bg2: #1e293b; --borde: #ca8a04; --fondo-cartel: #090d16; --txt-td: #f8fafc; --txt-viernes: #fde047; }
+    /* Diseño 13: marco andalusí azul y dorado inspirado en el modelo ornamental */
+    body.azul-ornamental { --prim: #063b78; --sec: #e7b83f; --bg1: #f8fcff; --bg2: #d8efff; --borde: #bd8a22; --fondo-cartel: #fffdf6; --txt-td: #101827; --txt-viernes: #063b78; }
+    body.azul-ornamental #cartel {
+      border: 15px double #d6a52d;
+      outline: 4px solid #073b78;
+      outline-offset: -10px;
+      padding: 20px 24px 22px;
+      background-color: #fffdf6;
+      background-image:
+        radial-gradient(circle at 8px 8px, rgba(7,59,120,.16) 1.2px, transparent 1.5px),
+        repeating-linear-gradient(45deg, rgba(231,184,63,.10) 0 2px, transparent 2px 12px);
+      background-size: 18px 18px, 26px 26px;
+      box-shadow: inset 0 0 0 5px #f4d477, inset 0 0 0 9px #073b78;
+    }
+    body.azul-ornamental .header-box {
+      background: linear-gradient(145deg, #082e66, #07509a 55%, #06295a);
+      border: 4px solid #e8bd4e;
+      border-radius: 48px 48px 26px 26px;
+      box-shadow: 0 0 0 3px #073b78, 0 5px 14px rgba(4,35,75,.22);
+      padding: 12px 18px 17px;
+    }
+    body.azul-ornamental .tit-es,
+    body.azul-ornamental .tit-ar { color: #fff8df; text-shadow: 0 2px 2px rgba(0,0,0,.35); }
+    body.azul-ornamental .ubic-pill {
+      background: linear-gradient(180deg, #ffe58a, #eab936);
+      color: #17233a;
+      border: 3px solid #fff2bd;
+      box-shadow: 0 0 0 2px #9b6b12;
+    }
+    body.azul-ornamental .sub-meses {
+      color: #092d60;
+      text-shadow: 0 1px #fff;
+      border-top: 2px solid #d6a52d;
+      border-bottom: 2px solid #d6a52d;
+      padding: 5px 0;
+      margin: 14px 0 8px;
+    }
+    body.azul-ornamental #cartel th {
+      background: linear-gradient(180deg, #0b5598, #062d68);
+      color: #fff8df;
+      border: 2px solid #d6a52d;
+      text-shadow: 0 1px 2px #001b3e;
+    }
+    body.azul-ornamental #cartel td { border-color: #c99a35; }
+    body.azul-ornamental tr:nth-child(odd) td { background: #f8fcff; }
+    body.azul-ornamental tr:nth-child(even) td { background: #d9efff; }
+    body.azul-ornamental td.mes-nuevo { color: #07509a; }
+
 
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body { margin: 0; background: #e2e8f0; font-family: 'Cairo', sans-serif; padding: 14px; color: #1e293b; }
@@ -333,7 +381,7 @@
           <option value="5">Autoridad Egipcia</option>
         </select>
       </div>
-      <div><label>Estilo visual (12 diseños)</label>
+      <div><label>Estilo visual (13 diseños)</label>
         <select id="in-estilo" onchange="cambiarEstilo(this.value)">
           <option value="">🌿 1. Verde Clásico Mezquita</option>
           <option value="azul">🌌 2. Azul Real / Noche</option>
@@ -347,6 +395,7 @@
           <option value="medina">🩵 10. Cielo Medina</option>
           <option value="marmol">🤍 11. Mármol Blanco & Plata</option>
           <option value="noche-tv">🌙 12. Noche Oscura (TV/Pantalla)</option>
+          <option value="azul-ornamental">🕌 13. Andalusí Azul & Oro Ornamental</option>
         </select>
       </div>
     </div>
@@ -451,7 +500,8 @@
           '🧱 9. Terracota Córdoba',
           '🌤️ 10. Cielo Medina',
           '🤍 11. Mármol Blanco & Plata',
-          '🌙 12. Noche Oscura (TV/Pantalla)'
+          '🌙 12. Noche Oscura (TV/Pantalla)',
+          '🕌 13. Andalusí Azul y Oro Ornamental'
         ],
         metodos: [
           'Liga Mundial Islámica (España)',
@@ -489,7 +539,7 @@
         pais: 'Country',
         mes: 'Month and Year',
         metodo: 'Calculation method',
-        estilo: 'Visual style (12 designs)',
+        estilo: 'Visual style (13 designs)',
         gps: '📍 GPS',
         actualizar: '🔄 Update timetable',
         pdf: '📥 Download A4 PDF',
@@ -506,7 +556,8 @@
           '🧱 9. Córdoba Terracotta',
           '🌤️ 10. Medina Sky',
           '🤍 11. White Marble & Silver',
-          '🌙 12. Dark Night (TV/Screen)'
+          '🌙 12. Dark Night (TV/Screen)',
+          '🕌 13. Ornamental Andalusian Blue & Gold'
         ],
         metodos: [
           'Muslim World League (Spain)',
@@ -547,7 +598,7 @@
       pais: 'الدولة',
       mes: 'الشهر والسنة',
       metodo: 'طريقة الحساب',
-      estilo: 'التصميم المرئي (12 تصميماً)',
+      estilo: 'التصميم المرئي (13 تصميماً)',
       gps: '📍 تحديد الموقع',
       actualizar: '🔄 تحديث الجدول',
       pdf: '📥 تحميل PDF بحجم A4',
@@ -564,7 +615,8 @@
         '🧱 9. طيني قرطبة',
         '🌤️ 10. سماء المدينة',
         '🤍 11. الرخام الأبيض والفضي',
-        '🌙 12. الليل الداكن للشاشات'
+        '🌙 12. الليل الداكن للشاشات',
+        '🕌 13. الزخرفة الأندلسية بالأزرق والذهبي'
       ],
       metodos: [
         'رابطة العالم الإسلامي (إسبانيا)',
