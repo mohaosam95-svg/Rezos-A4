@@ -66,6 +66,158 @@
     body.azul-ornamental tr:nth-child(odd) td { background: #f8fcff; }
     body.azul-ornamental tr:nth-child(even) td { background: #d9efff; }
     body.azul-ornamental td.mes-nuevo { color: #07509a; }
+    /* Ornamentación completa del cartel: arcos, faroles, minaretes y rosetón */
+    body.azul-ornamental #cartel {
+      isolation: isolate;
+      overflow: hidden;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 4px #f7df91, inset 0 0 0 8px #073b78,
+                  inset 0 0 0 12px #e8bd4e, inset 0 0 0 16px rgba(7,59,120,.72);
+    }
+    body.azul-ornamental #cartel::before {
+      content: "✦  ☾  ✧  ✦  ☾  ✧  ✦";
+      position: absolute;
+      z-index: 0;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72%;
+      height: 24px;
+      border-bottom: 2px solid #e6b83e;
+      border-radius: 0 0 50% 50%;
+      color: #f5d477;
+      background: linear-gradient(90deg, transparent, #073b78 12%, #0a4b8c 50%, #073b78 88%, transparent);
+      font-size: 15px;
+      letter-spacing: 8px;
+      text-align: center;
+      line-height: 23px;
+      pointer-events: none;
+    }
+    body.azul-ornamental #cartel::after {
+      content: "✥  ✿  ❋  ✿  ✥";
+      position: absolute;
+      z-index: 4;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48%;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f1c34f;
+      background: linear-gradient(90deg, transparent, #073b78 14%, #0a4b8c 50%, #073b78 86%, transparent);
+      border-top: 2px solid #e6b83e;
+      border-bottom: 2px solid #e6b83e;
+      clip-path: polygon(0 50%, 8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%);
+      font-size: 18px;
+      letter-spacing: 4px;
+      pointer-events: none;
+    }
+    body.azul-ornamental #cartel > div,
+    body.azul-ornamental #cartel > table { position: relative; z-index: 1; }
+    body.azul-ornamental #cartel > div:first-child { padding-top: 8px; }
+    body.azul-ornamental .header-box {
+      min-height: 145px;
+      margin: 8px 18px 12px;
+      padding: 18px 34px 25px;
+      border-radius: 70px 70px 30px 30px / 58px 58px 28px 28px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(52,133,204,.65), transparent 58%),
+        linear-gradient(180deg, #082e66 0%, #064887 54%, #06295a 100%);
+      border: 5px double #f0c75e;
+      box-shadow: 0 0 0 3px #073b78, 0 0 0 6px #e8bd4e,
+                  inset 0 0 0 2px rgba(255,255,255,.16);
+    }
+    body.azul-ornamental .header-box::before,
+    body.azul-ornamental .header-box::after {
+      content: "✦";
+      position: absolute;
+      top: 22px;
+      color: #ffd76b;
+      font-size: 28px;
+      text-shadow: 0 0 7px #f8d36e;
+    }
+    body.azul-ornamental .header-box::before { left: 18px; }
+    body.azul-ornamental .header-box::after { right: 18px; }
+    body.azul-ornamental .tit-es {
+      font-size: 1.8rem;
+      letter-spacing: .2px;
+      color: #fff7dc;
+      text-shadow: 0 2px 0 #031b3d, 0 0 9px rgba(255,224,142,.35);
+      padding: 3px 0;
+    }
+    body.azul-ornamental .tit-ar {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: 2.45rem;
+      line-height: 1.2;
+      color: #fff8e6;
+      text-shadow: 0 2px 0 #031b3d, 0 0 10px rgba(255,224,142,.45);
+      margin: 3px 0 12px;
+    }
+    body.azul-ornamental .titulos-cabecera::after {
+      content: "✧ ━━━━━━━ ✥ ━━━━━━━ ✧";
+      display: block;
+      color: #f4cf70;
+      font-size: 13px;
+      letter-spacing: 2px;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    body.azul-ornamental .ubic-pill {
+      bottom: -16px;
+      min-width: 260px;
+      padding: 4px 25px;
+      font-size: 1.08rem;
+      background: linear-gradient(180deg, #ffedaa, #e8b832 75%, #c98e1d);
+      border: 3px solid #fff2bd;
+      box-shadow: 0 0 0 2px #8a5d13, 0 3px 5px rgba(0,0,0,.2);
+    }
+    body.azul-ornamental .sub-meses {
+      margin: 20px 10px 10px;
+      padding: 8px 12px;
+      border: 3px double #d6a52d;
+      border-radius: 30px;
+      background: linear-gradient(90deg, #fffdf6, #fff1bd 50%, #fffdf6);
+      color: #092d60;
+      font-size: 1.28rem;
+      box-shadow: 0 2px 5px rgba(7,59,120,.12);
+    }
+    body.azul-ornamental #cartel > table {
+      border: 4px double #c7952c;
+      box-shadow: 0 0 0 3px #073b78, 0 4px 10px rgba(7,59,120,.12);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    body.azul-ornamental #cartel th {
+      background: linear-gradient(180deg, #0d5da5 0%, #073b78 58%, #05285d 100%);
+      color: #fff8df;
+      border: 2px solid #e2b64b;
+      padding: 5px 2px;
+      font-size: .82rem;
+      text-shadow: 0 1px 2px #001b3e;
+    }
+    body.azul-ornamental #cartel td {
+      border: 1px solid #c99a35;
+      font-size: .78rem;
+    }
+    body.azul-ornamental tr:nth-child(odd) td { background: #fffefa; }
+    body.azul-ornamental tr:nth-child(even) td { background: #dcefff; }
+    body.azul-ornamental tr.viernes td { color: #06427f; font-weight: 800; }
+    body.azul-ornamental td.mes-nuevo {
+      color: #06427f;
+      background: #fff0b8 !important;
+      font-weight: 900;
+    }
+    body.azul-ornamental #cartel [contenteditable="true"]:focus {
+      background: #fff1b8 !important;
+      outline-color: #b98216;
+    }
+    @media print {
+      body.azul-ornamental #cartel::before,
+      body.azul-ornamental #cartel::after { print-color-adjust: exact !important; }
+    }
+
 
 
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
