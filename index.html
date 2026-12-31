@@ -589,7 +589,37 @@
         -webkit-print-color-adjust: exact !important;
       }
     }
-    </style>
+      .ajustes-tamano {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid #d5dfd8;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+    .ajustes-tamano label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+    }
+    .ajustes-tamano output {
+      color: #0a4d2c;
+      font-variant-numeric: tabular-nums;
+    }
+    .ajustes-tamano input[type="range"] { width: 100%; accent-color: #0a4d2c; }
+    #cartel .tit-es { font-size: var(--tamano-titulo, 29px) !important; }
+    #cartel .tit-ar { font-size: calc(var(--tamano-titulo, 29px) * 1.36) !important; }
+    #cartel .logo-personalizado {
+      width: var(--tamano-logo, 72px) !important;
+      max-width: var(--tamano-logo, 72px) !important;
+      height: auto !important;
+      max-height: calc(var(--tamano-logo, 72px) * .88) !important;
+    }
+    @media print {
+      .ajustes-tamano { display: none !important; }
+    }
+  </style>
 
 <meta name="description" content="فاعل الصلاة: crea calendarios mensuales de oración islámica con horarios de Fajr, Shuruk, Dhuhr, Asr, Maghrib e Isha según tu ciudad. Personaliza el diseño y descarga tu calendario en PDF o PNG A4.">
 <meta name="keywords" content="فاعل الصلاة, horarios de oración, calendario islámico, horarios de salat, tabla mensual de rezos, Fajr, Dhuhr, Asr, Maghrib, Isha">
@@ -669,6 +699,16 @@
           <option value="noche-tv">🌙 12. Noche Oscura (TV/Pantalla)</option>
           <option value="azul-ornamental">🕌 13. Andalusí Azul & Oro Ornamental</option>
         </select>
+      </div>
+    </div>
+    <div class="grid-form ajustes-tamano">
+      <div>
+        <label for="tamano-titulo">Tamaño del título: <output id="valor-titulo">29 px</output></label>
+        <input type="range" id="tamano-titulo" min="16" max="56" step="1" value="29">
+      </div>
+      <div>
+        <label for="tamano-logo">Tamaño del logo: <output id="valor-logo">72 px</output></label>
+        <input type="range" id="tamano-logo" min="32" max="160" step="2" value="72">
       </div>
     </div>
     <div class="btns">
@@ -1659,5 +1699,36 @@
 })();
 </script>
 
+<script>
+(function () {
+  const cartel = document.getElementById('cartel');
+  const titulo = document.getElementById('tamano-titulo');
+  const logo = document.getElementById('tamano-logo');
+  const valorTitulo = document.getElementById('valor-titulo');
+  const valorLogo = document.getElementById('valor-logo');
+  if (!cartel || !titulo || !logo) return;
+
+  function aplicarTamanos() {
+    const t = Math.max(16, Math.min(56, Number(titulo.value) || 29));
+    const l = Math.max(32, Math.min(160, Number(logo.value) || 72));
+    cartel.style.setProperty('--tamano-titulo', t + 'px');
+    cartel.style.setProperty('--tamano-logo', l + 'px');
+    valorTitulo.textContent = t + ' px';
+    valorLogo.textContent = l + ' px';
+    try {
+      localStorage.setItem('rezos-tamano-titulo', String(t));
+      localStorage.setItem('rezos-tamano-logo', String(l));
+    } catch (e) {}
+  }
+
+  try {
+    titulo.value = localStorage.getItem('rezos-tamano-titulo') || '29';
+    logo.value = localStorage.getItem('rezos-tamano-logo') || '72';
+  } catch (e) {}
+  titulo.addEventListener('input', aplicarTamanos);
+  logo.addEventListener('input', aplicarTamanos);
+  aplicarTamanos();
+})();
+</script>
 </body>
 </html>
