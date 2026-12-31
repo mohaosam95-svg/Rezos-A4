@@ -469,6 +469,47 @@
     .editor-aplicar { background: #166534; color: white; }
     .editor-cancelar { background: #475569; color: white; }
 
+
+    /* Estilo 13: usa la plantilla original subida al repositorio.
+       El contenido central sigue siendo HTML dinámico; la imagen aporta el marco y los adornos originales. */
+    body.azul-ornamental #cartel {
+      width: 794px;
+      height: 1123px;
+      padding: 22px 46px 76px;
+      border: 0;
+      outline: 0;
+      border-radius: 0;
+      background: #fffdf6 url("Screenshot_20261204_134146_ChatGPT.jpg") center / 100% 100% no-repeat !important;
+      box-shadow: none;
+      overflow: hidden;
+    }
+    body.azul-ornamental #cartel::before,
+    body.azul-ornamental #cartel::after { display: none !important; content: none !important; }
+    body.azul-ornamental #cartel > div,
+    body.azul-ornamental #cartel > table { position: relative; z-index: 1; }
+    body.azul-ornamental .header-box {
+      background: linear-gradient(180deg, #082e66, #064887 55%, #06295a);
+      border: 4px double #f0c75e;
+      border-radius: 58px;
+      box-shadow: 0 0 0 3px #073b78, 0 0 0 6px #e8bd4e;
+    }
+    body.azul-ornamental .sub-meses {
+      background: linear-gradient(90deg, #fffdf6, #fff1bd 50%, #fffdf6);
+      border: 2px solid #d6a52d;
+      border-radius: 28px;
+      padding: 5px 8px;
+    }
+    body.azul-ornamental #cartel > table {
+      background: #fffdf6;
+      border: 3px double #c7952c;
+      box-shadow: 0 0 0 2px #073b78;
+    }
+    @media print {
+      body.azul-ornamental #cartel {
+        background-image: url("Screenshot_20261204_134146_ChatGPT.jpg") !important;
+        background-size: 100% 100% !important;
+      }
+    }
   </style>
 
 <meta name="description" content="فاعل الصلاة: crea calendarios mensuales de oración islámica con horarios de Fajr, Shuruk, Dhuhr, Asr, Maghrib e Isha según tu ciudad. Personaliza el diseño y descarga tu calendario en PDF o PNG A4.">
