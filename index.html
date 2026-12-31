@@ -776,8 +776,7 @@
         const dias = json.data;
 
         const indiceMes = Number(mes) - 1;
-        const mesGregAr = (idiomaActual === 'ar' ? MESES_AR :
-          idiomaActual === 'en' ? MESES_EN : MESES_ES)[indiceMes];
+        const mesGregAr = MESES_AR[indiceMes];
         document.getElementById('th-mes').textContent = mesGregAr;
 
         const hijriInicio = dias[0].date.hijri;
