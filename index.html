@@ -616,6 +616,13 @@
       height: auto !important;
       max-height: calc(var(--tamano-logo, 72px) * .88) !important;
     }
+    #cartel table th,
+    #cartel table td {
+      font-size: var(--tamano-letra-tabla, 13px) !important;
+    }
+    #cartel table tbody td:nth-child(n+2) {
+      font-size: var(--tamano-numeros-tabla, 13px) !important;
+    }
     @media print {
       .ajustes-tamano { display: none !important; }
     }
@@ -709,6 +716,14 @@
       <div>
         <label for="tamano-logo">Tamaño del logo: <output id="valor-logo">72 px</output></label>
         <input type="range" id="tamano-logo" min="32" max="160" step="2" value="72">
+      </div>
+      <div>
+        <label for="tamano-letra-tabla">Tamaño de letra de la tabla: <output id="valor-letra-tabla">13 px</output></label>
+        <input type="range" id="tamano-letra-tabla" min="8" max="22" step="1" value="13">
+      </div>
+      <div>
+        <label for="tamano-numeros-tabla">Tamaño de los números: <output id="valor-numeros-tabla">13 px</output></label>
+        <input type="range" id="tamano-numeros-tabla" min="8" max="24" step="1" value="13">
       </div>
     </div>
     <div class="btns">
@@ -1706,27 +1721,42 @@
   const logo = document.getElementById('tamano-logo');
   const valorTitulo = document.getElementById('valor-titulo');
   const valorLogo = document.getElementById('valor-logo');
-  if (!cartel || !titulo || !logo) return;
+  const letraTabla = document.getElementById('tamano-letra-tabla');
+  const numerosTabla = document.getElementById('tamano-numeros-tabla');
+  const valorLetraTabla = document.getElementById('valor-letra-tabla');
+  const valorNumerosTabla = document.getElementById('valor-numeros-tabla');
+  if (!cartel || !titulo || !logo || !letraTabla || !numerosTabla) return;
 
   function aplicarTamanos() {
     const t = Math.max(16, Math.min(56, Number(titulo.value) || 29));
     const l = Math.max(32, Math.min(160, Number(logo.value) || 72));
+    const f = Math.max(8, Math.min(22, Number(letraTabla.value) || 13));
+    const n = Math.max(8, Math.min(24, Number(numerosTabla.value) || 13));
     cartel.style.setProperty('--tamano-titulo', t + 'px');
     cartel.style.setProperty('--tamano-logo', l + 'px');
+    cartel.style.setProperty('--tamano-letra-tabla', f + 'px');
+    cartel.style.setProperty('--tamano-numeros-tabla', n + 'px');
     valorTitulo.textContent = t + ' px';
     valorLogo.textContent = l + ' px';
+    valorLetraTabla.textContent = f + ' px';
+    valorNumerosTabla.textContent = n + ' px';
     try {
       localStorage.setItem('rezos-tamano-titulo', String(t));
       localStorage.setItem('rezos-tamano-logo', String(l));
+      localStorage.setItem('rezos-tamano-letra-tabla', String(f));
+      localStorage.setItem('rezos-tamano-numeros-tabla', String(n));
     } catch (e) {}
   }
 
   try {
     titulo.value = localStorage.getItem('rezos-tamano-titulo') || '29';
     logo.value = localStorage.getItem('rezos-tamano-logo') || '72';
+    letraTabla.value = localStorage.getItem('rezos-tamano-letra-tabla') || '13';
+    numerosTabla.value = localStorage.getItem('rezos-tamano-numeros-tabla') || '13';
   } catch (e) {}
-  titulo.addEventListener('input', aplicarTamanos);
-  logo.addEventListener('input', aplicarTamanos);
+  [titulo, logo, letraTabla, numerosTabla].forEach(control =>
+    control.addEventListener('input', aplicarTamanos)
+  );
   aplicarTamanos();
 })();
 </script>
