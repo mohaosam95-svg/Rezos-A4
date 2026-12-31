@@ -806,7 +806,7 @@
             return `<td class="${clase}" contenteditable="true" spellcheck="false" data-edit-key="${clave}">${texto}</td>`;
           };
           return `<tr class="${esViernes ? 'viernes' : ''}">
-            ${celda('dia', (idiomaActual === 'ar' ? DIAS_AR : idiomaActual === 'en' ? DIAS_EN : DIAS_ES)[diaSemEn] || diaSemEn)}
+            ${celda('dia', DIAS_AR[diaSemEn] || diaSemEn)}
             ${celda('gregoriano', gDia)}
             ${celda('hijri', hDia === 1 ? d.date.hijri.month.ar : hDia, hDia === 1 ? 'mes-nuevo' : '')}
             ${celda('fajr', f12(d.timings.Fajr))}
