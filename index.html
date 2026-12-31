@@ -471,7 +471,7 @@
 
 
 
-    /* ESTILO 13 — plantilla original azul y oro; solo se sustituyen fecha y tabla */
+    /* ESTILO 13 — marco original intacto; sustituye solo banda de fecha y tabla */
     body.azul-ornamental #cartel {
       position: relative !important;
       display: block !important;
@@ -484,7 +484,13 @@
       border-radius: 0 !important;
       box-shadow: none !important;
       overflow: hidden !important;
-      background: #fff url("Screenshot_20261204_134146_ChatGPT.jpg") center / 100% 100% no-repeat !important;
+      background-color: #fff !important;
+      background-image:
+        linear-gradient(#fff, #fff),
+        url("Screenshot_20261204_134146_ChatGPT.jpg") !important;
+      background-repeat: no-repeat, no-repeat !important;
+      background-size: 86.7% 65.6%, 100% 100% !important;
+      background-position: 5.1% 18.85%, center center !important;
     }
     body.azul-ornamental #cartel::before,
     body.azul-ornamental #cartel::after { content: none !important; display: none !important; }
@@ -492,35 +498,35 @@
     body.azul-ornamental #cartel .header-box { display: none !important; }
     body.azul-ornamental #cartel .sub-meses {
       position: absolute !important;
-      z-index: 3 !important;
-      top: 15.25% !important;
-      left: 9.5% !important;
-      width: 81% !important;
-      height: 5.1% !important;
+      z-index: 4 !important;
+      top: 14.45% !important;
+      left: 10.1% !important;
+      width: 79.8% !important;
+      height: 3.85% !important;
       margin: 0 !important;
-      padding: 4px 8px !important;
+      padding: 2px 8px !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
       text-align: center !important;
-      border: 0 !important;
+      border: 1.5px solid #d5a63b !important;
       border-radius: 24px !important;
       background: #fffdf5 !important;
       color: #111827 !important;
       font-family: 'Cairo', sans-serif !important;
-      font-size: 19px !important;
+      font-size: 17px !important;
       font-weight: 900 !important;
-      line-height: 1.15 !important;
+      line-height: 1.1 !important;
       white-space: nowrap !important;
       overflow: hidden !important;
     }
     body.azul-ornamental #cartel > table {
       position: absolute !important;
-      z-index: 3 !important;
-      top: 20.65% !important;
-      left: 5.15% !important;
-      width: 89.7% !important;
-      height: 71.2% !important;
+      z-index: 4 !important;
+      top: 18.85% !important;
+      left: 5.1% !important;
+      width: 86.7% !important;
+      height: 65.6% !important;
       margin: 0 !important;
       padding: 0 !important;
       display: table !important;
@@ -530,18 +536,18 @@
       background: #fff !important;
       border: 2px solid #bd8b28 !important;
       box-shadow: none !important;
-      font-size: 13px !important;
+      font-size: 12px !important;
     }
     body.azul-ornamental #cartel thead { display: table-header-group !important; }
     body.azul-ornamental #cartel tbody { display: table-row-group !important; }
     body.azul-ornamental #cartel tr { height: auto !important; }
     body.azul-ornamental #cartel th {
-      height: 4.2% !important;
+      height: 4.5% !important;
       padding: 2px 1px !important;
       background: #073b78 !important;
       color: #fff !important;
       border: 1px solid #d5a63b !important;
-      font-size: 14px !important;
+      font-size: 13px !important;
       line-height: 1.05 !important;
       font-weight: 900 !important;
     }
@@ -549,7 +555,7 @@
       padding: 1px 1px !important;
       border: 1px solid #c99a35 !important;
       color: #111827 !important;
-      font-size: 13px !important;
+      font-size: 12px !important;
       line-height: 1.05 !important;
       font-weight: 800 !important;
       text-align: center !important;
@@ -559,8 +565,11 @@
     body.azul-ornamental #cartel td.mes-nuevo { background: #fff0b8 !important; color: #073b78 !important; }
     @media print {
       body.azul-ornamental #cartel {
-        background-image: url("Screenshot_20261204_134146_ChatGPT.jpg") !important;
-        background-size: 100% 100% !important;
+        background-image:
+          linear-gradient(#fff, #fff),
+          url("Screenshot_20261204_134146_ChatGPT.jpg") !important;
+        background-size: 86.7% 65.6%, 100% 100% !important;
+        background-position: 5.1% 18.85%, center center !important;
       }
     }
   </style>
