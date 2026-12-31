@@ -399,15 +399,15 @@
       <table>
         <thead>
           <tr>
-            <th id="th-mes">ديسمبر</th>
-            <th id="th-hijri">جمادى الآخرة</th>
-            <th>اليوم</th>
-            <th>الفجر</th>
-            <th>الشروق</th>
-            <th>الظهر</th>
-            <th>العصر</th>
-            <th>المغرب</th>
-            <th>العشاء</th>
+            <th id="th-dia">Día</th>
+            <th id="th-mes">Mes</th>
+            <th id="th-hijri">Fecha hijri</th>
+            <th id="th-fajr">Fajr</th>
+            <th id="th-sunrise">Salida del sol</th>
+            <th id="th-dhuhr">Dhuhr</th>
+            <th id="th-asr">Asr</th>
+            <th id="th-maghrib">Maghrib</th>
+            <th id="th-isha">Isha</th>
           </tr>
         </thead>
         <tbody id="tbody-rezos"></tbody>
@@ -428,6 +428,7 @@
         contacto: 'Contacto:',
         tituloEs: 'Título Español',
         tituloAr: 'Título Árabe',
+        dia: 'Día', mesTabla: 'Día del mes', hijriTabla: 'Fecha hijri', fajr: 'Fajr', sunrise: 'Salida del sol', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha',
         ciudadEs: 'Ciudad (Español)',
         ciudadAr: 'Ciudad (Árabe)',
         pais: 'País',
@@ -482,6 +483,7 @@
         contacto: 'Contact:',
         tituloEs: 'Spanish Title',
         tituloAr: 'Arabic Title',
+        dia: 'Day', mesTabla: 'Day of month', hijriTabla: 'Hijri date', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha',
         ciudadEs: 'City (Spanish)',
         ciudadAr: 'City (Arabic)',
         pais: 'Country',
@@ -539,6 +541,7 @@
       contacto: 'للتواصل:',
       tituloEs: 'العنوان بالإسبانية',
       tituloAr: 'العنوان بالعربية',
+      dia: 'اليوم', mesTabla: 'يوم الشهر', hijriTabla: 'التاريخ الهجري', fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء',
       ciudadEs: 'المدينة بالإسبانية',
       ciudadAr: 'المدينة بالعربية',
       pais: 'الدولة',
@@ -601,6 +604,8 @@
       document.getElementById('titulo-aplicacion').textContent = t.titulo;
 
       document.getElementById('texto-contacto').textContent = t.contacto;
+      const cabeceras = { 'th-dia': t.dia, 'th-mes': t.mesTabla, 'th-hijri': t.hijriTabla, 'th-fajr': t.fajr, 'th-sunrise': t.sunrise, 'th-dhuhr': t.dhuhr, 'th-asr': t.asr, 'th-maghrib': t.maghrib, 'th-isha': t.isha };
+      Object.entries(cabeceras).forEach(([id, texto]) => { const celda = document.getElementById(id); if (celda) celda.textContent = texto; });
 
       const labels = document.querySelectorAll('.grid-form label');
       const nombres = ['tituloEs', 'tituloAr', 'ciudadEs', 'ciudadAr', 'pais', 'mes', 'metodo', 'estilo'];
@@ -655,6 +660,8 @@
     const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
     const MESES_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     const DIAS_AR = { Sunday:'الأحد', Monday:'الإثنين', Tuesday:'الثلاثاء', Wednesday:'الأربعاء', Thursday:'الخميس', Friday:'الجمعة', Saturday:'السبت' };
+    const DIAS_ES = { Sunday:'Domingo', Monday:'Lunes', Tuesday:'Martes', Wednesday:'Miércoles', Thursday:'Jueves', Friday:'Viernes', Saturday:'Sábado' };
+    const DIAS_EN = { Sunday:'Sunday', Monday:'Monday', Tuesday:'Tuesday', Wednesday:'Wednesday', Thursday:'Thursday', Friday:'Friday', Saturday:'Saturday' };
 
     function mostrarAviso(texto, tipo = 'ok') {
       const box = document.getElementById('aviso-estado');
@@ -799,9 +806,9 @@
             return `<td class="${clase}" contenteditable="true" spellcheck="false" data-edit-key="${clave}">${texto}</td>`;
           };
           return `<tr class="${esViernes ? 'viernes' : ''}">
+            ${celda('dia', (idiomaActual === 'ar' ? DIAS_AR : idiomaActual === 'en' ? DIAS_EN : DIAS_ES)[diaSemEn] || diaSemEn)}
             ${celda('gregoriano', gDia)}
             ${celda('hijri', hDia === 1 ? d.date.hijri.month.ar : hDia, hDia === 1 ? 'mes-nuevo' : '')}
-            ${celda('dia', DIAS_AR[diaSemEn] || diaSemEn)}
             ${celda('fajr', f12(d.timings.Fajr))}
             ${celda('sunrise', f12(d.timings.Sunrise))}
             ${celda('dhuhr', f12(d.timings.Dhuhr))}
