@@ -1229,7 +1229,17 @@
       const wrapper = document.createElement("div");
       wrapper.style.cssText = "position:fixed;left:0;top:0;width:794px;height:1123px;z-index:-9999;opacity:0;pointer-events:none;overflow:hidden;";
       const clon = original.cloneNode(true);
-      clon.style.cssText = "margin:0;width:794px;height:1123px;min-width:794px;max-width:794px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;";
+      // Mantener los estilos personalizados (incluidas las variables CSS)
+      // al preparar el clon para exportar a PDF/PNG.
+      clon.style.margin = "0";
+      clon.style.width = "794px";
+      clon.style.height = "1123px";
+      clon.style.minWidth = "794px";
+      clon.style.maxWidth = "794px";
+      clon.style.boxSizing = "border-box";
+      clon.style.display = "flex";
+      clon.style.flexDirection = "column";
+      clon.style.overflow = "hidden";
       wrapper.appendChild(clon);
       document.body.appendChild(wrapper);
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
